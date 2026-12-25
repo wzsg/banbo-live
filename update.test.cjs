@@ -29,3 +29,19 @@ test('network errors do not prevent later checks',async()=>{
   await check()
   assert.match(status,/最新/)
 })
+
+test('Korean chrome and event labels keep creator text and gift names intact',()=>{
+  const vm=require('node:vm'),fs=require('node:fs')
+  const code=fs.readFileSync(require.resolve('./locale.js'),'utf8')
+  function language(lang){
+    return vm.runInNewContext(code+'\n;({tr,updateText,eventText})',{localStorage:{getItem:()=>lang}})
+  }
+  const ko=language('ko'),zh=language('zh-CN')
+  assert.equal(ko.tr('添加主播'),'크리에이터 추가')
+  assert.equal(ko.eventText(1,'关注了主播'),'팔로우했습니다')
+  assert.equal(ko.eventText(0,'送出Rose × 3'),'Rose × 3 보냈습니다')
+  assert.equal(zh.eventText(0,'送出Rose × 3'),'送出Rose × 3')
+  assert.match(ko.updateText('正在下载 v1.4.0'),/^v1\.4\.0 /)
+  assert.match(ko.updateText('v1.4.0 已就绪，退出时安装'),/종료 시 설치/)
+  assert.equal(zh.tr('检查更新'),'检查更新')
+})

@@ -85,7 +85,7 @@ function meta(p,raw){
  if(r.seen.has(key))return false
  r.seen.add(key);if(r.seen.size>2000)r.seen.delete(r.seen.values().next().value)
  }
- const name=String(d.user?.nickname||d.user?.uniqueId||'观众').slice(0,100)
+ const name=String(d.user?.nickname||d.user?.uniqueId||'').slice(0,100)
  p.stream.push([k,name,String(m).slice(0,1500),now(),++p.seq])
  if(p.stream.length>250)p.stream.shift()
  return true

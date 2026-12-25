@@ -1,5 +1,5 @@
 'use strict'
-const {app,BrowserWindow,Menu,dialog,shell,session}=require('electron')
+const {app,BrowserWindow,Menu,dialog,shell,session,ipcMain}=require('electron')
 const path=require('node:path')
 const smoke=process.argv.includes('--banbo-smoke')
 let win
@@ -15,44 +15,59 @@ else{
     await require('node:events').once(server,'listening')
     const home='http://'+addr+'/'
     session.defaultSession.setPermissionRequestHandler((_wc,_permission,done)=>done(false))
-    win=new BrowserWindow({width:1440,height:920,minWidth:980,minHeight:680,show:false,
-      webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true}})
+    Menu.setApplicationMenu(null)
+    win=new BrowserWindow({frame:false,backgroundColor:"#171a31",width:1440,height:920,minWidth:980,minHeight:680,show:false,
+      webPreferences:{preload:path.join(__dirname,"preload.cjs"),nodeIntegration:false,contextIsolation:true,sandbox:true}})
     win.webContents.setWindowOpenHandler(({url})=>{
       if(/^https:\/\/www\.tiktok\.com\/@[a-z0-9_.]+\/live$/.test(url))shell.openExternal(url)
       return {action:'deny'}
     })
     win.webContents.on('will-navigate',(e,url)=>{if(url!==home)e.preventDefault()})
     let check, status='启动后自动检查'
-    function menu(text){
-      status=text
-      Menu.setApplicationMenu(Menu.buildFromTemplate([
-        {label:'窗口',submenu:[{role:'togglefullscreen',label:'全屏'},{role:'reload',label:'刷新'},{role:'quit',label:'退出伴播'}]},
-        {label:'伴播 v'+app.getVersion(),submenu:[
-          {label:'检查更新',enabled:!!check,click:()=>check()},
-          {label:status,enabled:false},
-          {label:'版本记录',click:()=>shell.openExternal('https://github.com/wzsg/banbo-live/releases')}
-        ]}
-      ]))
-      win.setTitle('伴播 v'+app.getVersion()+' · '+text)
+
+    const current=()=>({maximized:win.isMaximized(),fullscreen:win.isFullScreen(),status,version:app.getVersion()})
+    function sendState(){
+      if(!win.isDestroyed())win.webContents.send('banbo:change',current())
     }
+    function updateStatus(text){status=text;sendState()}
+    function trusted(e){return !win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===home}
+    ipcMain.handle('banbo:state',e=>trusted(e)?current():null)
+    for(const [key,fn] of Object.entries({
+      fullscreen:()=>win.setFullScreen(!win.isFullScreen()),
+      minimize:()=>win.minimize(),
+      maximize:()=>win.isFullScreen()?win.setFullScreen(false):win.isMaximized()?win.unmaximize():win.maximize(),
+      close:()=>win.close(),
+      check:()=>check?.(),
+      releases:()=>shell.openExternal('https://github.com/wzsg/banbo-live/releases')
+    }))ipcMain.on('banbo:'+key,e=>{if(trusted(e))fn()})
+    for(const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen','restore'])win.on(event,sendState)
+    win.webContents.on('before-input-event', (event,input)=>{
+      if(input.type!=='keyDown'||input.isAutoRepeat)return
+      if(input.key==='F11'||(input.key==='Escape'&&win.isFullScreen())){
+        event.preventDefault();win.setFullScreen(!win.isFullScreen())
+      }
+      if(input.control&&input.key.toLowerCase()==='r'){event.preventDefault();win.reload()}
+    })
     await win.loadURL(home)
     if(smoke){
       const ok=await win.webContents.executeJavaScript("fetch('/health').then(r=>r.json()).then(h=>h.version)")
       const config= require('node:fs').readFileSync(path.join(process.resourcesPath,'app-update.yml'),'utf8')
-      app.exit(ok===app.getVersion()&&config.includes('banbo-live')?0:1)
+      const ui=await win.webContents.executeJavaScript("(async()=>{const s=await window.banboWindow.state();document.querySelector('#language').value='ko';document.querySelector('#language').dispatchEvent(new Event('change'));return s?.version===document.querySelector('#appVersion').textContent.slice(1)&&document.documentElement.lang==='ko'&&document.querySelector('#closeWindow').title==='닫기'})()")
+      app.exit(ui&&ok===app.getVersion()&&config.includes('banbo-live')?0:1)
       return
     }
     win.maximize();win.show()
     if(app.isPackaged){
       const {autoUpdater}=require('electron-updater')
-      check=require('./updates.cjs').configureUpdates(autoUpdater,menu)
-      menu(status)
+      check=require('./updates.cjs').configureUpdates(autoUpdater,updateStatus)
+      sendState()
       setTimeout(check,5000)
       setInterval(check,6*3600000)
-    }else menu('开发模式')
+    }else updateStatus('开发模式')
   }).catch(err=>{
     if(!smoke)dialog.showErrorBox('伴播启动失败',err.message)
     console.error(err.message)
     app.exit(1)
   })
 }
+
