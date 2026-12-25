@@ -1,0 +1,60 @@
+{
+  "name": "banbo",
+  "version": "1.2.0",
+  "description": "伴播 · TikTok LIVE 实时互动与观众趋势仪表盘",
+  "main": "desktop.cjs",
+  "scripts": {
+    "start": "node server.cjs",
+    "desktop": "electron .",
+    "test": "node --test monitor.test.cjs update.test.cjs",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "keywords": [],
+  "author": "wzsg",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "electron-updater": "6.8.11",
+    "tiktok-live-connector": "2.6.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "repository": "https://github.com/wzsg/banbo-live.git",
+  "build": {
+    "appId": "com.wzsg.banbo",
+    "productName": "Banbo",
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "desktop.cjs",
+      "updates.cjs",
+      "monitor.cjs",
+      "server.cjs",
+      "index.html",
+      "package.json",
+      "使用说明.md"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "artifactName": "Banbo-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "伴播 Banbo",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "wzsg",
+        "repo": "banbo-live",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

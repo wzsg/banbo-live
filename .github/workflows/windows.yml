@@ -1,0 +1,80 @@
+name: Windows CI and Release
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Verify stable tag matches package version
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+
+  windows:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run dist
+      - name: Smoke test packaged desktop and check update files
+        shell: pwsh
+        run: |
+          $app = Start-Process -FilePath .\dist\win-unpacked\Banbo.exe -ArgumentList '--banbo-smoke' -WindowStyle Hidden -PassThru
+          if (!$app.WaitForExit(60000) -or $app.ExitCode -ne 0) { throw 'Packaged application failed to start' }
+          node scripts/verify.cjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: banbo-windows-x64
+          if-no-files-found: error
+          path: |
+            dist/*.exe
+            dist/*.blockmap
+            dist/latest.yml
+            dist/SHA256SUMS.txt
+
+  release:
+    needs: windows
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: banbo-windows-x64
+          path: release
+      - name: Publish Windows installer and update metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd release
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "伴播 $GITHUB_REF_NAME" --generate-notes ./*.exe ./*.blockmap latest.yml SHA256SUMS.txt

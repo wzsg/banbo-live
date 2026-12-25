@@ -1,0 +1,10 @@
+const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict')
+const {version}=require('../package.json')
+const file='Banbo-Setup-'+version+'-x64.exe'
+const yaml=fs.readFileSync('dist/latest.yml','utf8')
+assert.ok(yaml.includes('version: '+version)&&yaml.includes('path: '+file))
+assert.ok(fs.statSync('dist/'+file+'.blockmap').size>0)
+const buf=fs.readFileSync('dist/'+file)
+assert.ok(yaml.includes('sha512: '+crypto.createHash('sha512').update(buf).digest('base64')))
+const lines=[file,file+'.blockmap','latest.yml'].map(f=>crypto.createHash('sha256').update(fs.readFileSync('dist/'+f)).digest('hex')+'  '+f)
+fs.writeFileSync('dist/SHA256SUMS.txt',lines.join('\n')+'\n')

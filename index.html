@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>伴播 · 直播仪表盘</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px "Segoe UI","Microsoft YaHei",sans-serif;color:#1c2138;background:#f3f5fa;--v:#664aed;--line:#e9ebf3;--mut:#707891;font-variant-numeric:tabular-nums}button,input{color:inherit;font:inherit;border:none;border-radius:9px;padding:9px 12px;background:none}button{cursor:pointer}button:hover{background:#eeedfc;color:var(--v)}svg{width:20px;height:20px;flex:none;vertical-align:middle}#app{display:flex;height:100dvh;min-height:644px;min-width:1040px}.side{width:clamp(190px,15vw,268px);background:#171a31;color:white;display:flex;flex-direction:column;padding:0 14px 20px;flex:none}.row,header,button,.brand,.title,.person,.notice{display:flex;align-items:center;gap:10px}.brand{height:88px;font-weight:700;font-size:25px;padding-left:12px;letter-spacing:2px}.brand svg{width:36px;height:36px}.side small{color:#a0a5c2}.side>.row{padding:14px 10px;color:#b0b4ce;font-weight:600}.people{flex:1;overflow:auto}.person{text-align:left;width:100%;padding:14px 10px;margin:4px 0;color:#e3e6f4;gap:12px}.person:hover{background:#282d48;color:white}.person.active{background:#624cec;color:white}.person.active small{color:#ebeaff}.person b{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:16px}.person span{min-width:0;flex:1}.person small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.person i{width:42px;aspect-ratio:1;border-radius:50%;background:#424762 none no-repeat;background-size:865% auto;display:grid;place-items:center;font-style:normal;flex:none}.dot{width:8px;height:8px;background:#666c87;border-radius:50%}.online{background:#30e2ad;box-shadow:0 0 0 4px #39ebbd18}.add{border:1px dashed #686d88;justify-content:center;padding:13px}.add:hover{background:#313655;color:white}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 clamp(16px,1.7vw,36px) 22px;--gap:clamp(12px,1.25vw,24px);gap:var(--gap)}header{height:clamp(66px,8.5vh,96px);margin-bottom:calc(-.6 * var(--gap));flex:none}h1{font-size:clamp(21px,1.7vw,32px);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:31%}.fill{flex:1}.tag{font-size:13px;color:#05785a;background:#d9f7ec;padding:5px 10px;border-radius:7px;font-weight:600;white-space:nowrap}small,time{font-size:13px;color:var(--mut)}header b{font-size:clamp(23px,1.9vw,38px);letter-spacing:1px}header button,.outline{border:1px solid #dee2ed;background:white}header button{margin-left:8px}.metrics{display:grid;grid-template-columns:1.22fr repeat(4,1fr);gap:var(--gap)}.panel,.metric,dialog{background:white;border:1px solid #e6e9f2;box-shadow:0 3px 8px #20286004;border-radius:16px;min-width:0}.metric{position:relative;overflow:hidden;padding:clamp(13px,1.15vw,24px);display:flex;flex-direction:column;gap:6px}.metric .row{color:#555d75;gap:8px;white-space:nowrap}.metric svg{color:var(--c)}.metric b{font-size:clamp(25px,2.25vw,48px);line-height:1.18;letter-spacing:-.5px}.metric:first-child{background:linear-gradient(115deg,#5640d8,#7961fa);border-color:transparent;color:white}.metric:first-child:after{content:'';position:absolute;width:180px;height:180px;border-radius:100%;box-shadow:0 0 0 13px #ffffff10,0 0 0 28px #ffffff0d,0 0 0 46px #ffffff09;right:-154px;bottom:-76px}.metric:first-child *{color:white}.metric:first-child small{opacity:.85}.mini{width:100%;height:22px}.content{flex:1;min-height:0;display:grid;grid-template-columns:1.16fr 1fr;grid-template-rows:1.1fr 1fr;gap:var(--gap)}.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}.chat{grid-row:1/3;grid-column:2}.title{padding:0 1.25vw;min-height:clamp(52px,6.6vh,80px);flex:none}.title>svg{color:var(--v)}.title strong{font-size:clamp(17px,1.24vw,25px);white-space:nowrap}.title button{font-size:14px;padding:6px 8px;gap:4px}.title button svg{width:17px}.group{display:flex;background:#f2f3f9;padding:3px;border-radius:8px;align-items:center;color:#646c85}.group button{border-radius:6px;white-space:nowrap}.group .sel{background:white;box-shadow:0 1px 5px #20206016;color:var(--v);font-weight:bold}.chart{flex:1;min-height:0;position:relative;margin:4px 18px 12px}canvas{position:absolute;width:100%;height:100%}#tip{position:absolute;background:#22253e;color:white;font-size:13px;pointer-events:none;padding:8px;border-radius:8px;white-space:nowrap}.legend{padding:0 1.35vw 6px;color:var(--mut);font-size:14px}.legend b{color:#30364f;margin:0 18px 0 6px}.scroll{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:#d8dbeb transparent}.notice{padding:11px 0;border-top:1px solid var(--line);margin:0 1.3vw;font-size:clamp(15px,1.1vw,22px)}.notice span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--c);background:color-mix(in srgb,var(--c) 10%,white)}.notice em{font-style:normal;color:var(--c);font-weight:600}.comment{border-top:1px solid var(--line);padding:13px 1.35vw}.comment .row{font-size:16px;font-weight:600;color:var(--v)}time{font-weight:400}.comment b{display:block;font-size:var(--size);line-height:1.38;margin-top:5px;overflow-wrap:anywhere}.comment:last-child{background:#f2f0ff;box-shadow:inset 4px 0 var(--v)}.comment:last-child .row:after{content:'最新';font-size:12px}.primary{background:var(--v);color:white;justify-content:center}.primary:hover{background:#543bd2;color:white}.idle{margin:auto;text-align:center}.idle button{margin:auto}.focus .metrics,.focus .trend,.focus .activity{display:none}.focus .content{display:flex}.focus .chat{flex:1}dialog{width:410px;padding:26px;color:inherit}dialog::backdrop{background:#11143077}input:not([type=checkbox]){width:100%;border:1px solid #dfe1ee;margin:12px 0}label{display:block;margin:16px 0}#err{color:#ce3962}h2{margin-top:0}.demo{font-size:12px;color:#767d94;border:1px solid #d9dce7;border-radius:6px;padding:3px 6px}
+@media(max-width:1250px){.title{gap:6px}.title button{font-size:13px;padding:6px}.side{padding-inline:8px}.title>svg{display:none}.metric{padding:12px}.metric .row{font-size:14px}.person{gap:8px}.notice{padding:8px 0}}@media(max-height:810px){.comment{padding-block:10px}.metric{gap:3px}.notice{padding-block:7px}.title{min-height:48px}}
+
+.zone{display:flex;align-items:center;gap:6px;background:white;border:1px solid #dce0ee;border-radius:10px;padding:8px 10px;color:#5140c5;flex:none}.zone select{font:600 15px "Microsoft YaHei";border:none;background:white;color:inherit;cursor:pointer;max-width:145px}.zone svg{width:18px}.zone:hover{border-color:#9182ef}#now{white-space:nowrap}header{white-space:nowrap}
+@media(max-width:1180px){.zone svg{display:none}.zone select{max-width:124px;font-size:13px}header{gap:6px}}
+#app{min-width:0;min-height:0;overflow:hidden}.side{width:clamp(176px,15vw,255px)}.brand{height:76px;flex:none}.middle,.rail{display:flex;flex-direction:column;min-height:0;min-width:0}.middle{flex:1;background:white}.rail{width:clamp(340px,29vw,590px);background:#f3f5fb;padding:clamp(12px,1.25vw,25px);gap:clamp(10px,1.6vh,20px);border-left:1px solid #e6e8f2;overflow:auto}.bar{display:flex;gap:10px;align-items:center;min-height:76px;padding:0 1.5vw;border-bottom:1px solid var(--line);flex-wrap:wrap}.bar h1{font-size:22px;max-width:35%}.bar button{padding:7px;display:flex;gap:4px;font-size:14px}.bar svg{width:17px}.bar .group{gap:2px}.rail .timebox{border-radius:18px;padding:clamp(15px,2.25vh,30px) 1.45vw;color:white;background:radial-gradient(circle at 115% 125%,#ffffff10 0 30%,transparent 30% 34%,#ffffff0b 34% 40%,transparent 40%),linear-gradient(120deg,#523ad2,#7961f4)}.zone,.zone:hover,.zone select{background:transparent;color:white;border:0;padding:0;max-width:none}.zone select option{background:white;color:#20233a}.timebox button{background:#ffffff20;padding:7px;color:white}.timebox button:hover{background:#ffffff38}.timebox small{color:#eeeaff}.timebox #now{font-size:clamp(39px,3.5vw,74px);font-weight:650;letter-spacing:1px;line-height:1.25;margin:6px 0 14px}.elapsed{border-top:1px solid #ffffff36;display:flex;padding-top:12px;justify-content:space-between}.elapsed b{display:block;font-size:clamp(19px,1.6vw,34px);margin-top:2px}.rail .metrics{grid-template-columns:1fr 1fr;gap:clamp(9px,1.05vh,15px)}.rail .metric{background:white;color:#191f38;border:1px solid #e6e9f2;padding:clamp(12px,1.6vh,25px) 1.1vw;gap:3px}.rail .metric:first-child:after{display:none}.rail .metric .row{color:#575e78}.rail .metric b{color:#1c2138}.rail .metric svg{color:var(--c)}.rail .metric .mini{height:clamp(14px,2.3vh,30px)}.rail .trend{flex:1;min-height:228px}.trend .title{gap:6px;padding:0 12px}.trend .title button{font-size:13px;padding:6px}.trend .title strong{font-size:16px}.trend .title svg{display:none}.trend .chart{margin:5px 12px 12px}.trend .legend{font-size:13px;padding:0 14px 6px}.legend b{margin-right:10px}
+#feed{overscroll-behavior:contain;overflow-anchor:none}.comment{padding:clamp(12px,1.8vh,26px) 2vw;border:0;border-bottom:1px solid var(--line)}.comment .row{font-size:clamp(16px,1.2vw,23px);gap:10px}.comment b{margin-top:6px}.notice{margin:0;padding:clamp(11px,1.65vh,22px) 2vw;border:0;border-bottom:1px solid var(--line);font-size:clamp(17px,calc(var(--size)*.71),48px);flex-wrap:wrap}.notice span{width:36px;height:36px}.notice em{color:var(--c)}.notice time,.comment time{font-size:14px}.notice.gift{background:#fffaf2}.notice b{overflow-wrap:anywhere}.flag{color:#acb3d3;font-size:12px;text-align:center;padding:12px 0}.side .people{min-height:0}.bar .group button{padding:5px 7px}.empty{margin:35px auto;text-align:center;color:var(--mut)}
+@media(max-height:820px){.rail{padding:12px;gap:10px}.rail .timebox{padding:12px 18px}.timebox #now{font-size:38px;margin:2px 0 8px}.elapsed{padding-top:6px}.rail .metric{padding:9px 14px}.rail .metric b{font-size:25px}.rail .mini{height:15px}.bar,.brand{min-height:62px;height:62px}.person{padding-block:10px}}
+@media(max-width:1110px){.bar{gap:5px}.bar .outline{font-size:0;gap:0}.bar h1{font-size:18px}.side{width:158px}.person i{width:34px}.person b{font-size:14px}.rail{width:323px;padding:10px}.notice{gap:7px}.bar button{font-size:13px}.bar{padding:8px}.brand{font-size:20px}}
+@media(max-width:900px){.side{width:70px;padding-inline:6px}.person span,.side>.row,.flag,.brand{display:none}.person{padding:9px 4px;gap:6px}.add{font-size:0}.add:before{content:'＋';font-size:22px}.bar{height:auto}.rail{width:300px}.zone svg{display:inline}.trend .title{padding:0 6px}.trend .title button{padding:5px 3px}.legend b{margin-right:6px}.bar .tag{display:none}}
+@media(max-width:690px){#app{overflow-x:auto}.middle{min-width:340px}.rail{flex:none}.side{flex:none}}
+.dot.warn{background:#ffbc46}.rail>.row{font-size:14px;min-height:24px}.rail a{color:#6049dc;text-decoration:none}.rail>.row button{padding:0 4px;color:#69728c}.rail .metric .row{font-size:14px}.rail .metric{padding-block:12px}#lost{position:fixed;top:0;left:0;right:0;text-align:center;background:#9e2934;padding:12px;color:white}.idle{padding:22px}.idle p{color:#646c85}.bar h1{max-width:30%}.notice{overflow-wrap:anywhere}.comment .row{overflow-wrap:anywhere}.comment time{flex:none}.person i img{object-fit:cover}.bar{height:auto}.side .people{overflow-x:hidden}.trend .legend{font-size:12px}
+.rail .metrics .metric:first-child svg,.rail .metrics .metric:first-child svg *{color:#6547ec}.tag[title*="受限"],.tag[title*="失败"]{color:#8b5204;background:#fff0cb}.rail>.row{flex-wrap:wrap;gap:6px}.rail>.row button,.rail>.row a{font-size:13px}.rail>.row button:disabled,.idle button:disabled{opacity:.65;cursor:default}</style>
+<div id=app></div><dialog id=modal></dialog><script>
+const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal')
+const paths={time:'M9 2h6M12 5v2M19 8l2-2M12 11v4l3 1M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3q7 4 0 8M17 14q5 1 5 7',heart:'M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z',follow:'M15 21a6 6 0 0 0-13 0M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 10h7m-3.5-3.5v7',gift:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C0 8 6-5 12 8 18-5 24 8 12 8',chat:'M4 3h16q2 0 2 2v12q0 2-2 2H9l-6 3V5q0-2 1-2M8 9h9M8 13h6',chart:'M3 3v18h19M6 15l5-6 4 3 6-8',pulse:'M2 12h5l3-9 5 18 3-9h4',share:'M4 20Q3 9 14 8V3l8 8-8 8v-5q-6 0-10 6',expand:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',filter:'M3 6h18M6 12h12M9 18h6',pause:'M8 5v14M16 5v14',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'}
+const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
+const boot=Date.now(),pad=n=>String(n).padStart(2,'0'),clock=t=>timeFormat.format(t),fmt=n=>n.toLocaleString('en-US'),dur=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':')
+let people=[],current=0,range=30,sizes=[Math.max(18,Math.min(72,Number(localStorage.getItem('banbo.size'))||22))],filters=[true,true,true,true,true],points=[],selected=localStorage.getItem('selected')||'',rev=0,signature='',loading=false
+const host=()=>people[current],active=p=>['live','limited','joining','retry'].includes(p.status)
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const label=p=>({check:'检测中',offline:'未开播',joining:'直播中 · 连接中',limited:'直播中 · 互动受限',live:'直播中',retry:'等待重连',error:'无法确认'})[p.status]
+async function action(path,id){
+const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+if(!res.ok)throw Error((await res.json()).error||'操作失败')
+}
+function selectHost(j){selected=people[j]?.id||'';localStorage.setItem('selected',selected);signature='';rev++;refresh()}
+function add(){
+modal.innerHTML='<form><h2>添加主播</h2>TikTok 用户名<input placeholder="@username 或 TikTok 主页链接" required><small>账号保存在本机。只读连接，无需密码。</small><p id=err></p><div class=row><div class=fill></div><button type=button onclick="modal.close()">取消</button><button class=primary>添加</button></div></form>'
+modal.showModal()
+$('form').onsubmit=async e=>{e.preventDefault();let id=$('form input').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?tiktok\.com\/@/,'').replace(/^@/,'').split(/[/?#]/)[0]
+try{await action('add',id);modal.close();selected=id;localStorage.setItem('selected',id);rev++;signature='';refresh()}catch(err){$('#err').textContent=err.message}}
+}
+async function manage(remove){
+const id=host().id;if(remove&&!confirm('从本机移除 @'+id+'？'))return
+try{await action(remove?'remove':'retry',id);if(remove)selected='';rev++;signature='';refresh()}catch(e){alert(e.message)}
+}
+function empty(){
+app.innerHTML=side()+'<div class=middle><div class=idle><h2>添加第一个 TikTok 主播</h2><p>输入公开账号，自动检测开播并接收互动。</p><button class=primary onclick="add()">＋ 添加主播</button></div></div>'
+}
+async function refresh(){
+if(loading)return
+loading=true;const epoch=rev
+try{
+const res=await fetch('/state?id='+encodeURIComponent(selected),{signal:AbortSignal.timeout(8000)})
+if(!res.ok)throw Error()
+const data=await res.json()
+if(epoch!==rev)return
+$('#lost')?.remove()
+const prev=host(),j=Math.max(0,data.findIndex(x=>x.id===selected)),p=data[j]
+if(!p){if(signature!=='empty')empty();signature='empty';people=[];return}
+if(!p.stream){selected=p.id;rev++;return}
+selected=p.id
+const sig=JSON.stringify([j,p.rid,p.start,p.checked,p.until,data.map(x=>[x.id,x.name,x.status,x.note])])
+const same=prev?.id===p.id&&prev.rid===p.rid&&prev.seq<=p.seq
+p.paused=same&&prev.paused;p.position=same?prev.position:0;p.unread=0
+if(p.paused){p.unread=prev.unread+Math.max(0,p.seq-prev.seq);p.saved=p.stream;p.stream=prev.stream}
+people=data;current=j
+if(sig!==signature){if(modal.open&&modal.querySelector('input[type=checkbox]')&&!active(p))modal.close();render();signature=sig}
+else if(active(p)){if(p.paused)pauseLabel();else if(prev.seq!==p.seq)chat();tick()}
+}catch(e){if(!$('#lost'))app.insertAdjacentHTML('beforeend','<div id=lost>本地服务连接中断，正在重试。请确认伴播服务已启动。</div>');console.error(e)}
+finally{loading=false;if(epoch!==rev)setTimeout(refresh,20)}
+}
+function health(){
+const p=host(),now=Date.now()
+const rows=(p.diagnostics||[]).slice(-10).reverse().map(d=>'<p>'+clock(d.time)+'　'+esc(d.phase)+' · '+esc(d.code)+'</p>').join('')
+modal.innerHTML='<h2>连接记录</h2><b>'+esc(p.note)+'</b><p>本次连续连接　'+(p.since?dur(Math.floor((now-p.since)/1000)):'—')+'</p><p>本场断线　'+(p.drops||0)+' 次　上次中断　'+(p.lastGap?Math.ceil(p.lastGap/1000)+' 秒':'—')+'</p><p>最近收包　'+(p.lastFrame?clock(p.lastFrame):'—')+'　人数采样　'+(p.sampled?clock(p.sampled):'—')+'</p><small>收包包括心跳。中断期间的消息可能缺失。</small>'+rows+'<button class=primary onclick="modal.close()">关闭</button>'
+modal.showModal()
+}
+function tick(){
+let p=host();if(!p||!$('#now'))return
+$('#now').textContent=clock(Date.now())
+const sec=Math.max(0,Math.ceil((p.until-Date.now())/1000))
+const healthButton=$('#health');healthButton.title=p.note+' · 点击查看连接记录'
+healthButton.textContent=sec?'重试 '+dur(sec):p.status==='live'?(p.lastFrame?'收包 '+Math.max(0,Math.floor((Date.now()-p.lastFrame)/1000))+' 秒前':'等待数据'):'连接记录'
+healthButton.style.color=p.status==='live'&&(!p.lastFrame||Date.now()-p.lastFrame<30000)?'#087761':'#a35619'
+const btn=$('.idle .primary')
+if(btn&&p.id){btn.disabled=sec>0||p.status==='check';btn.textContent=sec?'自动重试 '+dur(sec):'重新检测'}
+if(!active(p))return
+const values=[active(p)&&p.start?dur(Math.max(0,Math.floor((Date.now()-p.start)/1000))):'—',p.viewers,p.likes,p.connected?p.follow:null,p.connected?p.gifts:null]
+values.forEach((v,i)=>$('#m'+i).textContent=v==null?'—':fmt(v))
+graph(Date.now())
+}
+
+const colors=['#ef8c26','#7253ee','#2489de','#08a887']
+function side(){return '<div class=side><div class=brand><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#755bff"/><path d="M9 18v5m7-12v18m8-15v12m7-9v6" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>伴播</div><div class=row>我的主播<div class=fill></div><small>'+people.filter(p=>active(p)).length+' 位直播中</small></div><div class=people>'+people.map((p,j)=>`<button class="person ${current===j?'active':''}" onclick="selectHost(${j})" title="${esc(p.name)} · ${label(p)}"><i style="background-image:none;overflow:hidden">${p.avatar?`<img src="${esc(p.avatar)}" alt="" width="42" height="42">`:esc(p.id[0].toUpperCase())}</i><span><b>${esc(p.name)}</b><small>@${p.id}</small></span><div class="dot ${p.status==='live'?'online':active(p)||p.status==='error'?'warn':''}"></div></button>`).join('')+'</div><div class=flag>自动检测 · v__VERSION__</div><button class=add aria-label="添加主播" onclick="add()">＋ 添加主播</button></div>'}
+const fields=[['time','已播时长','white'],['users','当前在线','#6547ec'],['heart','直播点赞','#ed5381'],['follow','接入后关注','#00ac91'],['gift','接入后礼物','#f39a32']]
+const zones=[['Asia/Seoul','韩国时间 · 首尔'],['local','电脑本地时间'],['Asia/Shanghai','中国时间 · 北京'],['Asia/Tokyo','日本时间 · 东京'],['Asia/Bangkok','泰国时间 · 曼谷'],['Asia/Ho_Chi_Minh','越南时间 · 河内'],['Asia/Singapore','新加坡时间'],['Asia/Kuala_Lumpur','马来西亚时间'],['Asia/Manila','菲律宾时间'],['Asia/Jakarta','印尼时间 · 雅加达'],['Asia/Dubai','阿联酋时间 · 迪拜'],['Europe/London','英国时间 · 伦敦'],['Europe/Paris','法国时间 · 巴黎'],['America/New_York','美国东部 · 纽约'],['America/Los_Angeles','美国西部 · 洛杉矶'],['Australia/Sydney','澳大利亚 · 悉尼'],['UTC','协调世界时 UTC']]
+let timeFormat
+function picker(p){
+const key='banbo.zone.'+p.id
+if(!p.zone){try{p.zone=localStorage.getItem(key)}catch{}}
+if(!zones.some(([id])=>p.zone===id))p.zone='Asia/Seoul'
+timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:p.zone==='local'?undefined:p.zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+return '<div class="zone">'+icon('clock')+'<select aria-label="选择直播时区" title="切换该主播的显示时区" onchange="changeZone(this.value)">'+zones.map(([id,n])=>'<option value="'+id+'" '+(id===p.zone?'selected':'')+'>'+n+'</option>').join('')+'</select></div>'
+}
+function changeZone(zone){host().zone=zone;try{localStorage.setItem('banbo.zone.'+host().id,zone)}catch{}render()}
+function render(){
+const p=host(),zoneControl=picker(p),keep=$('#feed')?.scrollTop||0
+app.innerHTML=side()+`<div class=middle><div class=bar><h1>${esc(p.name)}</h1><span class=tag title="${esc(p.note)}">${label(p)}</span><div class=fill></div>${active(p)?`<div class=group><button onclick="zoom(-2)">A−</button><small id=sz></small><button onclick="zoom(2)">A＋</button></div><button id=pause onclick="pause()"></button><button class=outline aria-label="筛选消息" onclick="filterDialog()">${icon('filter')}筛选</button>`:''}</div>${active(p)?'<div id=feed class=scroll role=log aria-label="直播互动消息"></div>':'<div class=idle><h2>'+esc(p.note)+'</h2><p>'+(p.checked?'上次检测 '+clock(p.checked):'正在查询公开直播状态')+'</p><button class=primary onclick="manage(false)">重新检测</button></div>'}</div>
+<div class=rail><div class=row><button id=health onclick="health()" title="查看连接记录"></button><div class=fill></div><a target="_blank" rel="noreferrer" href="https://www.tiktok.com/@${p.id}/live">打开直播间 ↗</a><button onclick="manage(true)">移除账号</button></div><div class=timebox><div class=row>${zoneControl}<div class=fill></div><button onclick="full()" title="切换全屏" aria-label="切换全屏">${icon('expand')}</button></div><div id=now></div><div class=elapsed><div><small>已播时长</small><b id=m0>--:--:--</b></div><div><small>开播时间</small><b>${active(p)&&p.start?clock(p.start):'--:--:--'}</b></div></div></div>
+<div class=metrics>${fields.slice(1).map(([k,t,c],j)=>`<div class=metric style="--c:${c}"><div class=row>${icon(k)}${j===0&&p.status!=="live"?"最近在线快照":t}</div><b id="m${j+1}">—</b></div>`).join('')}</div>
+<div class="panel trend"><div class=title><strong>在线人数趋势</strong><div class=fill></div>${active(p)?'<div class=group>'+[10,30,0].map(r=>`<button class="${range===r?'sel':''}" onclick="range=${r};render()">${r?r+' 分钟':'接入后'}</button>`).join('')+'</div>':''}</div>${active(p)?'<div class=legend></div><div class=chart><canvas></canvas><div id=tip hidden></div></div>':'<div class=empty>开播后显示趋势</div>'}</div></div>`
+$('.active').scrollIntoView({block:'nearest'});tick();if(!active(p))return;zoom(0);chat();if(p.paused)$('#feed').scrollTop=p.position??keep
+$('canvas').onmousemove=hover;$('canvas').onmouseleave=()=>$('#tip').hidden=true
+const f=$('#feed');f.onscroll=()=>{const p=host();if(!p.paused&&f.scrollHeight-f.scrollTop-f.clientHeight>35){p.paused=true;pauseLabel()}p.position=f.scrollTop}
+}
+function full(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
+function zoom(d){sizes[0]=Math.min(72,Math.max(18,sizes[0]+d));$('#sz').textContent=sizes[0];app.style.setProperty('--size',sizes[0]+'px');localStorage.setItem('banbo.size',sizes[0]);if(!host().paused)$('#feed').scrollTop=1e6}
+function pauseLabel(){let p=host();$('#pause').innerHTML=p.paused?'最新 ('+p.unread+')':icon('pause')+'暂停'}
+function pause(){let p=host();p.paused=!p.paused;if(!p.paused){p.unread=0;p.stream=p.saved||p.stream;chat()}pauseLabel()}
+function chat(){
+let p=host(),f=$('#feed'),old=f.scrollTop;pauseLabel()
+f.innerHTML=p.stream.filter(([k])=>filters[k]).map(([k,n,m,t])=>k===4?`<div class=comment><div class=row>${esc(n)}<div class=fill></div><time>${clock(t)}</time></div><b>${esc(m)}</b></div>`:`<div class="notice ${k===0?'gift':''}" style="--c:${colors[k]}"><span>${icon(['gift','follow','share','users'][k])}</span><b>${esc(n)}</b><em>${esc(m)}</em><div class=fill></div><time>${clock(t)}</time></div>`).join('')||'<div class=empty>'+esc(p.status==='live'?'等待新的互动消息':p.note)+'</div>'
+f.scrollTop=p.paused?old:f.scrollHeight
+}
+function filterDialog(){modal.innerHTML='<h2>显示哪些互动？</h2>'+['礼物','关注','分享','进场','评论'].map((t,i)=>'<label><input type=checkbox '+(filters[i]?'checked':'')+' onchange="filters['+i+']=this.checked;chat()"> '+t+'</label>').join('')+'<button class=primary onclick="modal.close()">完成</button>';modal.showModal()}
+function past(t){return host().history.filter(a=>!range||a[0]>=t-range*60000)}
+function graph(t){
+let c=$('canvas'),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return
+let r=devicePixelRatio;c.width=w*r;c.height=h*r;let g=c.getContext('2d');g.scale(r,r)
+const list=past(t);points=[]
+if(list.length===1){$('.legend').textContent='当前快照 '+list[0][1]+' 人 · 等待下次更新';return}if(!list.length){$('.legend').textContent='等待在线人数更新';return}
+let start=list[0][0],span=Math.max(1,list.at(-1)[0]-start),values=list.map(a=>a[1]),max=Math.max(...values),step=Math.max(1,Math.ceil(max/4/(max>800?100:max>100?25:2)))*(max>800?100:max>100?25:2)
+$('.legend').innerHTML='区间峰值<b>'+fmt(max)+'</b>平均在线<b>'+fmt(Math.round(values.reduce((a,b)=>a+b)/values.length))+'</b>'
+let bottom=h-25,H=bottom-13;g.font='13px Segoe UI';g.fillStyle='#79829b';g.strokeStyle='#e6e8f2';g.setLineDash([4,4])
+for(let i=0;i<=4;i++){let y=bottom-i*H/4;g.fillText(fmt(step*i),0,y+4);g.beginPath();g.moveTo(44,y);g.lineTo(w-10,y);g.stroke()}
+let W=w-62;g.textAlign='center';for(let j=0;j<=4;j++)g.fillText(clock(start+span*j/4).slice(...(span<300000?[3,8]:[0,5])),44+j*W/4,h-4)
+points=list.map(([ts,v])=>[44+(ts-start)*W/span,bottom-v*H/(4*step),v,ts]);g.setLineDash([]);g.beginPath();g.moveTo(...points[0].slice(0,2));for(let k=1;k<points.length;k++){let [x,y]=points[k],[a,b]=points[k-1];g.bezierCurveTo((x+a)/2,b,(x+a)/2,y,x,y)}
+g.strokeStyle='#694cf0';g.lineWidth=3;g.stroke();let grad=g.createLinearGradient(0,0,0,bottom);grad.addColorStop(0,'#7656fa52');grad.addColorStop(1,'#7656fa03');g.lineTo(w-18,bottom);g.lineTo(44,bottom);g.fillStyle=grad;g.fill();let [x,y]=points.at(-1);g.beginPath();g.arc(x,y,5,0,7);g.fillStyle='white';g.fill();g.stroke()}
+function hover(e){if(!points.length)return;let p=points.reduce((a,b)=>Math.abs(e.offsetX-a[0])<Math.abs(e.offsetX-b[0])?a:b),tip=$('#tip');tip.hidden=false;tip.textContent=clock(p[3])+' · '+fmt(p[2])+' 人';tip.style.left=Math.min(p[0],e.target.clientWidth-150)+'px';tip.style.top=Math.max(0,p[1]-42)+'px'}
+setInterval(tick,1000);setInterval(refresh,1500);window.onresize=tick;refresh()
+</script></html>
+
+
+
