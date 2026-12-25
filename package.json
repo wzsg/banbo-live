@@ -1,6 +1,6 @@
 {
   "name": "banbo",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "伴播 · TikTok LIVE 实时互动与观众趋势仪表盘",
   "main": "desktop.cjs",
   "scripts": {
@@ -38,7 +38,9 @@
       "使用说明.md",
       "preload.cjs",
       "locale.js",
-      "chrome.js"
+      "chrome.js",
+      "settings.js",
+      "settings.css"
     ],
     "win": {
       "target": "nsis",

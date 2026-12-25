@@ -13,6 +13,7 @@ function paintChrome(info){
  control('brandName').textContent=tr('伴播')
  control('language').value=lang
  caption('language','语言')
+ caption('openSettings','设置')
  if(!desktop)return
  const restored=windowInfo.maximized||windowInfo.fullscreen
  caption('maximizeWindow',restored?'还原':'最大化')

@@ -43,7 +43,7 @@ else{
     for(const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen','restore'])win.on(event,sendState)
     win.webContents.on('before-input-event', (event,input)=>{
       if(input.type!=='keyDown'||input.isAutoRepeat)return
-      if(input.key==='F11'||(input.key==='Escape'&&win.isFullScreen())){
+      if(input.key==='F11'){
         event.preventDefault();win.setFullScreen(!win.isFullScreen())
       }
       if(input.control&&input.key.toLowerCase()==='r'){event.preventDefault();win.reload()}
@@ -52,7 +52,7 @@ else{
     if(smoke){
       const ok=await win.webContents.executeJavaScript("fetch('/health').then(r=>r.json()).then(h=>h.version)")
       const config= require('node:fs').readFileSync(path.join(process.resourcesPath,'app-update.yml'),'utf8')
-      const ui=await win.webContents.executeJavaScript("(async()=>{const s=await window.banboWindow.state();document.querySelector('#language').value='ko';document.querySelector('#language').dispatchEvent(new Event('change'));return s?.version===document.querySelector('#appVersion').textContent.slice(1)&&document.documentElement.lang==='ko'&&document.querySelector('#closeWindow').title==='닫기'})()")
+      const ui=await win.webContents.executeJavaScript("(async()=>{const s=await window.banboWindow.state();document.querySelector('#language').value='ko';document.querySelector('#language').dispatchEvent(new Event('change'));const gear=document.querySelector('#openSettings');gear.click();const ok=document.querySelector('#settings').open && document.querySelector('#tab1').textContent==='메시지 표시';document.querySelector('#cancelPrefs').click();return ok && s?.version===document.querySelector('#appVersion').textContent.slice(1)&&document.documentElement.lang==='ko'&&document.querySelector('#closeWindow').title==='닫기'})()")
       app.exit(ui&&ok===app.getVersion()&&config.includes('banbo-live')?0:1)
       return
     }

@@ -14,8 +14,8 @@ const server=http.createServer(async(req,res)=>{
  if(req.headers.host!==addr||req.headers.origin&&req.headers.origin!=='http://'+addr)return send(403,{})
  try{
  if(req.url==='/health')return send(200,{app:'banbo',version:require('./package.json').version})
- if(req.method==='GET'&&['/locale.js','/chrome.js'].includes(req.url)){
-  res.setHeader('Content-Type','text/javascript; charset=utf-8')
+ if(req.method==='GET'&&['/locale.js','/chrome.js','/settings.js','/settings.css'].includes(req.url)){
+  res.setHeader('Content-Type',req.url.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8')
   return res.end(fs.readFileSync(path.join(__dirname,req.url.slice(1))))
  }
  if(req.url==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replace('__VERSION__',require('./package.json').version))}
