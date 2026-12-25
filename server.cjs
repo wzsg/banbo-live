@@ -3,7 +3,8 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const {createMonitor}=require('./monitor.cjs')
 const port=Number(process.env.BANBO_PORT||32178),addr='127.0.0.1:'+port
 const file=process.env.BANBO_FILE||path.join(__dirname,'accounts.json')
-const {rooms,register,stop,step,retry}=createMonitor({log:e=>console.log(JSON.stringify(e))})
+function start(network={}){
+const {rooms,register,stop,step,retry}=createMonitor({network,log:e=>console.log(JSON.stringify(e))})
 const valid=id=>typeof id==='string'&&/^[a-z0-9_][a-z0-9_.]{0,23}$/.test(id)&&!id.endsWith('.')
 const write=()=>{fs.writeFileSync(file+'.tmp',JSON.stringify([...rooms.keys()]));fs.renameSync(file+'.tmp',file)}
 if(fs.existsSync(file))JSON.parse(fs.readFileSync(file,'utf8')).filter(valid).forEach((id,i)=>register(id,2000*i))
@@ -44,4 +45,6 @@ const server=http.createServer(async(req,res)=>{
 
 
 
-module.exports={server,addr}
+return {server,addr}
+}
+module.exports=process.versions.electron?{start}:start()

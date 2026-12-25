@@ -1,5 +1,5 @@
 'use strict'
-const {app,BrowserWindow,Menu,dialog,shell,session,ipcMain}=require('electron')
+const {app,BrowserWindow,Menu,dialog,shell,session,ipcMain,safeStorage}=require('electron')
 const path=require('node:path')
 const smoke=process.argv.includes('--banbo-smoke')
 let win
@@ -11,7 +11,13 @@ else{
   app.whenReady().then(async()=>{
     process.env.BANBO_PORT=smoke?'32189':'32188'
     process.env.BANBO_FILE=path.join(app.getPath('userData'),'accounts.json')
-    const {server,addr}=require('./server.cjs')
+    const proxy=require('./proxy.cjs')
+    const proxyFile=path.join(app.getPath('userData'),'proxy.json')
+    const activeProxy=proxy.read(proxyFile,safeStorage)
+    let savedProxy=activeProxy
+    const bridge=await proxy.configureSessions(session,activeProxy)
+    if(bridge)app.once('will-quit',()=>bridge.close(true).catch(()=>{}))
+    const {server,addr}=require('./server.cjs').start(proxy.connectorOptions(activeProxy))
     await require('node:events').once(server,'listening')
     const home='http://'+addr+'/'
     session.defaultSession.setPermissionRequestHandler((_wc,_permission,done)=>done(false))
@@ -31,6 +37,15 @@ else{
     }
     function updateStatus(text){status=text;sendState()}
     function trusted(e){return !win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===home}
+    ipcMain.on('banbo:proxy',e=>{
+      e.returnValue=trusted(e)?{active:proxy.publicConfig(activeProxy),saved:proxy.publicConfig(savedProxy)}:null
+    })
+    ipcMain.handle('banbo:proxy-save',(e,config)=>{
+      if(!trusted(e))return false
+      savedProxy=proxy.save(proxyFile,config,safeStorage,savedProxy)
+      return true
+    })
+    ipcMain.handle('banbo:proxy-test',(e,config)=>trusted(e)?proxy.testProxy(proxy.resolve(config,savedProxy)):null)
     ipcMain.handle('banbo:state',e=>trusted(e)?current():null)
     for(const [key,fn] of Object.entries({
       fullscreen:()=>win.setFullScreen(!win.isFullScreen()),

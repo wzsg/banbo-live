@@ -1,5 +1,14 @@
 'use strict'
 Object.assign(korean,{
+ '代理账号':'프록시 계정','代理密码':'프록시 비밀번호','可选':'선택 사항','已保存，留空保留':'저장됨 · 비워 두면 유지',
+ '修改地址或账号后请重新输入密码。':'주소 또는 계정 변경 시 비밀번호를 다시 입력하세요.',
+ '网络代理':'네트워크 프록시','启用 SOCKS5':'SOCKS5 사용','服务器地址':'서버 주소','端口':'포트',
+ '测试连接':'연결 테스트','正在测试…':'테스트 중…','连接失败，请检查代理和网络。':'연결 실패. 프록시 및 네트워크를 확인하세요.',
+ '请输入有效的主机名、IPv4 地址和端口。':'유효한 호스트 이름 또는 IPv4 주소와 포트를 입력하세요.',
+ '代理已连通，TikTok 返回 HTTP ':'프록시 연결 성공. TikTok 응답 HTTP ',
+ '当前未启用':'현재 사용 안 함','当前代理':'현재 프록시','保存失败，请检查地址、端口和文件权限。':'저장 실패. 주소, 포트 및 파일 권한을 확인하세요.',
+ '账号密码加密保存在本机。修改后重启伴播生效。':'계정과 비밀번호는 이 PC에 암호화하여 저장합니다. 변경 후 앱을 다시 시작하세요.',
+ '测试仅检查 TikTok 网站连接，无法验证直播握手。':'TikTok 웹사이트 연결만 테스트하며 방송 연결은 확인하지 않습니다.',
  '设置':'설정','常规':'일반','消息显示':'메시지 표시','互动提醒':'활동 알림','快捷键':'단축키','关于伴播':'Banbo 정보',
  '排版':'텍스트 스타일','消息字号':'글자 크기','行间距':'줄 간격','紧凑':'좁게','标准':'보통','宽松':'넓게',
  '显示时间戳':'시간 표시','消息类型':'메시지 유형','高亮最新消息':'최신 메시지 강조',
@@ -12,7 +21,9 @@ Object.assign(korean,{
 const settings=$('#settings')
 const eventNames=['礼物','关注','分享','进场','评论']
 const sections=['常规','消息显示','互动提醒','快捷键','关于伴播']
+if(desktop)sections.splice(3,0,'网络代理')
 Object.assign(paths,{
+ network:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
  monitor:'M4 3h16q2 0 2 2v11H2V5q0-2 2-2M12 16v5m-5 0h10',
  bubble:'M5 4h14q3 0 3 3v9q0 2-3 2H8l-6 4V7q0-3 3-3M8 11h.1m4 0h.1m4 0h.1',
  bell:'M5 10a7 7 0 0 1 14 0v4l2 4H3l2-4Zm5 11h4',
@@ -93,6 +104,21 @@ function openSettings(index=page){
   `<h3>Banbo ${esc($('#appVersion').textContent)}</h3><p>TikTok LIVE · ${tr('直播仪表盘')}</p>
    ${desktop?`<button class="outline" id="aboutUpdates">${tr('版本与更新')}</button>`:''}`
  ]
+ const network=desktop?.proxy()
+ if(network){
+  tabs.splice(3,0,'network')
+  const {saved,active}=network
+  pages.splice(3,0,`
+   <small>${active.enabled?tr('当前代理')+' · '+esc(active.host)+':'+active.port:tr('当前未启用')}</small>
+   ${toggle('useProxy','启用 SOCKS5',saved.enabled)}
+   <label class="field">${tr('服务器地址')}<input id="proxyHost" type="text" maxlength="253" spellcheck="false" value="${esc(saved.host)}"></label>
+   <label class="field">${tr('端口')}<input id="proxyPort" type="number" min="1" max="65535" value="${saved.port}"></label>
+   <label class="field">${tr('代理账号')}<input id="proxyUser" autocomplete="off" placeholder="${tr('可选')}" value="${esc(saved.username)}"></label>
+   <label class="field">${tr('代理密码')}<input id="proxyPassword" type="password" autocomplete="new-password" placeholder="${tr(saved.hasPassword?'已保存，留空保留':'可选')}"></label>
+   <div class="row"><button class="outline" id="testProxy">${tr('测试连接')}</button><small role="status" id="proxyResult"></small></div>
+   <p>${tr('账号密码加密保存在本机。修改后重启伴播生效。')}</p>
+   <small>${tr('测试仅检查 TikTok 网站连接，无法验证直播握手。')}</small>`)
+ }
  settings.innerHTML=`
   <div class="heading">${$('#openSettings').innerHTML}<span id="settingsTitle">${tr('设置')}</span><button id="dismissPrefs" aria-label="${tr('关闭')}">×</button></div>
   <div class="body"><nav role="tablist" aria-orientation="vertical" aria-label="${tr('设置')}">
@@ -111,7 +137,8 @@ function openSettings(index=page){
  }
  sections.forEach((_,i)=>$('#tab'+i).onclick=()=>show(i))
  $('#settings nav').onkeydown=e=>{
-  const next={ArrowUp:(page+4)%5,ArrowDown:(page+1)%5,Home:0,End:4}[e.key]
+  const n=sections.length
+  const next={ArrowUp:(page+n-1)%n,ArrowDown:(page+1)%n,Home:0,End:n-1}[e.key]
   if(next!==undefined){e.preventDefault();show(next)}
  }
  const slider=$('#sizeRange'),number=$('#sizeNumber')
@@ -119,8 +146,34 @@ function openSettings(index=page){
  number.oninput=()=>slider.value=number.value
  number.onchange=()=>number.value=slider.value
  $('#dismissPrefs').onclick=$('#cancelPrefs').onclick=()=>settings.close()
+ const proxyInput=()=>({enabled:$('#useProxy').checked,host:$('#proxyHost').value.trim(),port:$('#proxyPort').valueAsNumber,username:$('#proxyUser').value,password:$('#proxyPassword').value})
+ if(network){
+  const result=$('#proxyResult'),test=$('#testProxy')
+  settings.onclose=()=>{$('#proxyPassword').value=''}
+  $('#proxyUser').oninput=$('#proxyPassword').oninput=$('#proxyHost').oninput=$('#proxyPort').oninput=()=>result.textContent=''
+  test.onclick=async()=>{
+   const value=proxyInput()
+   test.disabled=true
+   result.textContent=tr('正在测试…')
+   try{
+    const {status}=await desktop.testProxy(value)
+    result.textContent=status?tr('代理已连通，TikTok 返回 HTTP ')+status:tr('连接失败，请检查代理和网络。')
+   }catch{result.textContent=tr('请输入有效的主机名、IPv4 地址和端口。')}
+   finally{
+    if(JSON.stringify(value)!==JSON.stringify(proxyInput()))result.textContent=''
+    test.disabled=false
+   }
+  }
+ }
  if(desktop)$('#aboutUpdates').onclick=()=>$('#updates').showModal()
  $('#restorePrefs').onclick=()=>{
+  if(network){
+   $('#useProxy').checked=false
+   $('#proxyHost').value='127.0.0.1'
+   $('#proxyPort').value=1080
+   $('#proxyUser').value=$('#proxyPassword').value=''
+   $('#proxyResult').textContent=''
+  }
   const values=defaults()
   slider.value=number.value=22
   $('#spacing').value=values.spacing
@@ -130,7 +183,7 @@ function openSettings(index=page){
   $('#prefLanguage').value='zh-CN'
   if(person)$('#prefZone').value='Asia/Seoul'
  }
- $('#savePrefs').onclick=()=>{
+ $('#savePrefs').onclick=async()=>{
   draft.types=eventNames.map((_,k)=>$('#type'+k).checked)
   if(!draft.types.some(Boolean)){
    show(1)
@@ -144,6 +197,26 @@ function openSettings(index=page){
   draft.spacing=$('#spacing').value
   draft.timestamps=$('#timestamps').checked
   draft.highlight=$('#highlight').checked
+  if(network){
+   const value=proxyInput()
+   const saved=network.saved
+   if(value.username&&!value.password&&(!saved.hasPassword||value.username!==saved.username||value.host!==saved.host||value.port!==saved.port)){
+    show(3)
+    $('#proxyResult').textContent=tr('修改地址或账号后请重新输入密码。')
+    $('#proxyPassword').focus()
+    return
+   }
+   if(Object.keys(value).some(k=>value[k]!== (saved[k]??''))){
+    settings.inert=true
+    try{
+     if(!await desktop.saveProxy(value))throw Error()
+    }catch{
+     show(3)
+     $('#proxyResult').textContent=tr('保存失败，请检查地址、端口和文件权限。')
+     return
+    }finally{settings.inert=false}
+   }
+  }
   preferences=draft
   localStorage.setItem('banbo.display',JSON.stringify(draft))
   sizes[0]=Number(slider.value)

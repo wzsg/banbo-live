@@ -11,3 +11,4 @@ accounts*.json*
 *.local
 .DS_Store
 Thumbs.db
+proxy.json*

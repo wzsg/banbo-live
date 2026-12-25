@@ -10,10 +10,11 @@ function classify(e) {
  if(/UserOfflineError/.test(e?.name))return 'OFFLINE'
  return 'NETWORK'
 }
-function createMonitor({make=id=>new TikTokLiveConnection(id,{
+function createMonitor({network={},make=id=>new TikTokLiveConnection(id,{
  processInitialData:false,fetchRoomInfoOnConnect:false,authenticateWs:false,
  wsConfigOverrides:{DEFAULT_WS_INACTIVITY_TIMEOUT:35000},
- webClientOptions:{timeout:{request:12000}},
+ webClientOptions:{timeout:{request:12000},...(network.agent?{agent:network.agent}:{})},
+ ...(network.wsClientOptions?{wsClientOptions:network.wsClientOptions}:{}),
  ...(process.env.EULER_API_KEY?{apiKey:process.env.EULER_API_KEY}:{})
 }),now=Date.now,log=()=>{},random=Math.random}={}){
 const number=v=>v!=null&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null
@@ -137,7 +138,10 @@ function meta(p,raw){
  }
  try{
  await Promise.race([work(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),55000)})])
- }catch(e){if(rooms.get(p.id)===r&&(current()||!c))fail(r,classify(e),live)}
+ }catch(e){if(rooms.get(p.id)===r&&(current()||!c)){
+ if(r.phase==='connect'&&/SignAPIError|fetchSignedWebSocket|sign server/i.test([e.name,e.message].join(' ')))r.phase='sign'
+ fail(r,classify(e),live)
+ }}
  finally{clearTimeout(timer);r.busy=false}
  }
  function step(){
