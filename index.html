@@ -83,6 +83,7 @@ const id=host().id;if(remove&&!confirm(lang==='ko'?'이 PC에서 @'+id+' 계정�
 try{await action(remove?'remove':'retry',id);if(remove)selected='';rev++;signature='';refresh()}catch(e){alert(tr(e.message))}
 }
 function empty(){
+observations.clear();visibility?.disconnect()
 app.innerHTML=side()+'<div class=middle><div class=idle><h2>'+tr('添加第一个 TikTok 主播')+'</h2><p>'+tr('输入公开账号，自动检测开播并接收互动。')+'</p><button class=primary onclick="add()">＋ '+tr('添加主播')+'</button></div></div>'
 }
 async function refresh(){
@@ -98,10 +99,10 @@ const prev=host(),j=Math.max(0,data.findIndex(x=>x.id===selected)),p=data[j]
 if(!p){people=[];if(signature!=='empty')empty();signature='empty';return}
 if(!p.stream){selected=p.id;rev++;return}
 selected=p.id
-const sig=JSON.stringify([j,p.rid,p.start,p.checked,p.until,data.map(x=>[x.id,x.name,x.status,x.note])])
-const same=prev?.id===p.id&&prev.rid===p.rid&&prev.seq<=p.seq
+const sig=JSON.stringify([j,p.auditSession,p.rid,p.start,p.checked,p.until,data.map(x=>[x.id,x.name,x.status,x.note])])
+const same=prev?.id===p.id&&prev.auditSession===p.auditSession&&prev.rid===p.rid&&prev.seq<=p.seq
 if(same && p.seq>prev.seq)notifyEvents(p,prev.seq)
-p.paused=same&&prev.paused;p.position=same?prev.position:0;p.unread=0
+p.paused=same&&prev.paused;trackComments(p);p.position=same?prev.position:0;p.unread=0
 if(p.paused){p.unread=prev.unread+Math.max(0,p.seq-prev.seq);p.saved=p.stream;p.stream=prev.stream}
 people=data;current=j
 if(sig!==signature){render();signature=sig}
@@ -171,8 +172,9 @@ function pauseLabel(){let p=host();$('#pause').innerHTML=p.paused?tr('最新 (')
 function pause(){let p=host();p.paused=!p.paused;if(!p.paused){p.unread=0;p.stream=p.saved||p.stream;chat()}pauseLabel()}
 function chat(){
 let p=host(),f=$('#feed'),old=f.scrollTop;pauseLabel()
-f.innerHTML=p.stream.filter(([k])=>filters[k]).map(([k,n,m,t])=>k===4?`<div class=comment><div class=row>${esc(n||tr('观众'))}<div class=fill></div><time>${clock(t)}</time></div><b>${esc(m)}</b></div>`:`<div class="notice ${k===0?'gift':''}" style="--c:${colors[k]}"><span>${icon(['gift','follow','share','users'][k])}</span><b>${esc(n||tr('观众'))}</b><em>${esc(eventText(k,m))}</em><div class=fill></div><time>${clock(t)}</time></div>`).join('')||'<div class=empty>'+esc(tr(p.status==='live'?'等待新的互动消息':p.note))+'</div>'
+f.innerHTML=p.stream.filter(([k])=>filters[k]).map(([k,n,m,t,seq])=>k===4?`<div class=comment data-seq="${seq}"><div class=row>${esc(n||tr('观众'))}<div class=fill></div><time>${clock(t)}</time></div><b>${esc(m)}</b></div>`:`<div class="notice ${k===0?'gift':''}" style="--c:${colors[k]}"><span>${icon(['gift','follow','share','users'][k])}</span><b>${esc(n||tr('观众'))}</b><em>${esc(eventText(k,m))}</em><div class=fill></div><time>${clock(t)}</time></div>`).join('')||'<div class=empty>'+esc(tr(p.status==='live'?'等待新的互动消息':p.note))+'</div>'
 f.scrollTop=p.paused?old:f.scrollHeight
+markRendered(p,f)
 }
 
 function past(t){return host().history.filter(a=>!range||a[0]>=t-range*60000)}
@@ -192,7 +194,7 @@ function hover(e){if(!points.length)return;let p=points.reduce((a,b)=>Math.abs(e
 setInterval(tick,1000);window.onresize=tick
 </script><dialog id="settings" aria-labelledby="settingsTitle"></dialog><div id="interactionAlert" role="status" hidden></div>
 <script src="/chrome.js"></script><script src="/settings.js"></script>
-<script>refresh();setInterval(refresh,1500)</script></html>
+<script>refresh();setInterval(refresh,750)</script></html>
 
 
 

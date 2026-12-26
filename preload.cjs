@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('banboWindow',{
   proxy:()=>ipcRenderer.sendSync('banbo:proxy'),
   saveProxy:config=>ipcRenderer.invoke('banbo:proxy-save',config),
   testProxy:config=>ipcRenderer.invoke('banbo:proxy-test',config),
+  commentStage:(session,stage,seq)=>ipcRenderer.send('banbo:comment-stage',session,stage,seq),
   state:()=>ipcRenderer.invoke('banbo:state'),
   onChange:callback=>ipcRenderer.on('banbo:change',(_,s)=>callback(s))
 })

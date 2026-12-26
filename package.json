@@ -1,6 +1,6 @@
 {
   "name": "banbo",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "伴播 · TikTok LIVE 实时互动与观众趋势仪表盘",
   "main": "desktop.cjs",
   "scripts": {
@@ -34,6 +34,8 @@
       "desktop.cjs",
       "updates.cjs",
       "monitor.cjs",
+      "comments.cjs",
+      "comment-log.cjs",
       "proxy.cjs",
       "server.cjs",
       "index.html",

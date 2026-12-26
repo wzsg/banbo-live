@@ -45,3 +45,54 @@ if(desktop){
  control('version').disabled=true
 }
 paintChrome()
+
+// Local delivery telemetry. Only a session token, stage and sequence numbers leave the renderer.
+const observations=new Map()
+let visibility
+function noteStage(view,stage,seq){
+ if(seq.length)desktop?.commentStage?.(view.session,stage,seq)
+}
+function trackComments(p){
+ if(!desktop?.commentStage)return
+ let view=observations.get(p.id)
+ if(view?.session!==p.auditSession){
+  view={session:p.auditSession,states:new Map()}
+  observations.set(p.id,view)
+ }
+ for(const id of observations.keys())if(id!==p.id&&!people.some(x=>x.id===id))observations.delete(id)
+ const received=[]
+ for(const [kind,,,,seq] of p.stream){
+  if(kind!==4||view.states.has(seq))continue
+  view.states.set(seq,'pending')
+  received.push(seq)
+  while(view.states.size>1200)view.states.delete(view.states.keys().next().value)
+ }
+ noteStage(view,'received',received)
+ if(!filters[4])noteStage(view,'filtered',received)
+ if(p.paused)noteStage(view,'paused',received)
+ p.view=view
+}
+function markRendered(p,feed){
+ visibility?.disconnect()
+ const view=p.view
+ if(!view)return
+ visibility=new IntersectionObserver(entries=>{
+  const visible=[]
+  for(const entry of entries){
+   if(document.hidden||!entry.isIntersecting||!entry.target.isConnected||entry.intersectionRect.height<1)continue
+   const seq=Number(entry.target.dataset.seq)
+   if(view.states.get(seq)==='listed'){view.states.set(seq,'visible');visible.push(seq)}
+  }
+  noteStage(view,'visible',visible)
+ },{root:feed})
+ const listed=[]
+ for(const node of feed.querySelectorAll('[data-seq]')){
+  const seq=Number(node.dataset.seq)
+  if(view.states.get(seq)==='pending'){view.states.set(seq,'listed');listed.push(seq)}
+  if(view.states.get(seq)==='listed')visibility.observe(node)
+ }
+ noteStage(view,'listed',listed)
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&host()?.view&&$('#feed'))markRendered(host(),$('#feed'))
+})

@@ -1,4 +1,5 @@
 'use strict'
+const {createAudit,observeComments}=require('./comments.cjs')
 const {TikTokLiveConnection}=require('tiktok-live-connector')
 function classify(e) {
  const all=[e,e?.cause,...(Array.isArray(e?.errors)?e.errors:[])].filter(Boolean)
@@ -11,12 +12,12 @@ function classify(e) {
  return 'NETWORK'
 }
 function createMonitor({network={},make=id=>new TikTokLiveConnection(id,{
- processInitialData:false,fetchRoomInfoOnConnect:false,authenticateWs:false,
+ processInitialData:true,fetchRoomInfoOnConnect:false,authenticateWs:false,
  wsConfigOverrides:{DEFAULT_WS_INACTIVITY_TIMEOUT:35000},
  webClientOptions:{timeout:{request:12000},...(network.agent?{agent:network.agent}:{})},
  ...(network.wsClientOptions?{wsClientOptions:network.wsClientOptions}:{}),
  ...(process.env.EULER_API_KEY?{apiKey:process.env.EULER_API_KEY}:{})
-}),now=Date.now,log=()=>{},random=Math.random}={}){
+}),now=Date.now,log=()=>{},trace=()=>{},random=Math.random}={}){
 const number=v=>v!=null&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null
 function sample(p,v){
  v=number(v);if(v===null)return
@@ -43,11 +44,12 @@ function meta(p,raw){
  let gate=0,nextSlot=0
  function register(id,delay=0){
  const p={id,name:id,status:'check',note:'正在检测',seq:0,stream:[],history:[],checked:0,attempts:0,drops:0,frames:0,diagnostics:[]}
- rooms.set(id,{p,next:now()+delay,busy:false,conn:null,fail:0,block:0,seen:new Set()})
+ rooms.set(id,{p,audit:createAudit(trace),next:now()+delay,busy:false,conn:null,fail:0,block:0,seen:new Set()})
  }
  function record(r,code){
  const p=r.p,entry={time:now(),phase:r.phase,code}
  p.diagnostics.push(entry);if(p.diagnostics.length>30)p.diagnostics.shift()
+ trace({session:r.audit.session,stage:'connection',...entry})
  log({id:p.id,...entry})
  }
  function stop(r){
@@ -81,7 +83,7 @@ function meta(p,raw){
  })
  function post(k,d,m){
  const id=String(d.common?.msgId||'')
- if(id&&id!=='0'){
+ if(k!==4&&id&&id!=='0'){
  const key=k+':'+id
  if(r.seen.has(key))return false
  r.seen.add(key);if(r.seen.size>2000)r.seen.delete(r.seen.values().next().value)
@@ -91,7 +93,7 @@ function meta(p,raw){
  if(p.stream.length>250)p.stream.shift()
  return true
  }
- on('chat',d=>post(4,d,d.content??d.comment??''))
+ observeComments(r,c,now,post)
  on('member',d=>post(3,d,'进入了直播间'))
  on('follow',d=>{if(post(1,d,'关注了主播'))p.follow++})
  on('share',d=>post(2,d,'分享了直播间'))
@@ -120,9 +122,9 @@ function meta(p,raw){
  try{room=await c.fetchRoomInfo()}catch(e){if(classify(e)!=='NETWORK')throw e}
  if(!current())return
  if(room?.data?.status===4){offline(r);return}
- const rid=String(room?.data?.id_str||c.roomId||room?.data?.id||'')
+ const rid=String(room?.data?.id_str||room?.id_str||c.roomId||room?.data?.id||room?.id||'')
  if(rid&&p.rid!==rid){
- r.seen.clear()
+ r.seen.clear();r.audit=createAudit(trace)
  Object.assign(p,{rid,connected:false,stream:[],history:[],likes:null,viewers:null,follow:0,gifts:0,start:0,drops:0,frames:0,lastFrame:0,down:0,lastGap:0})
  }
  if(room)meta(p,room)

@@ -17,7 +17,9 @@ else{
     let savedProxy=activeProxy
     const bridge=await proxy.configureSessions(session,activeProxy)
     if(bridge)app.once('will-quit',()=>bridge.close(true).catch(()=>{}))
-    const {server,addr}=require('./server.cjs').start(proxy.connectorOptions(activeProxy))
+    const commentLog=require('./comment-log.cjs').createCommentLog(path.join(app.getPath('userData'),'logs'))
+    app.once('will-quit',commentLog.close)
+    const {server,addr}=require('./server.cjs').start(proxy.connectorOptions(activeProxy),commentLog.write)
     await require('node:events').once(server,'listening')
     const home='http://'+addr+'/'
     session.defaultSession.setPermissionRequestHandler((_wc,_permission,done)=>done(false))
@@ -37,6 +39,7 @@ else{
     }
     function updateStatus(text){status=text;sendState()}
     function trusted(e){return !win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===home}
+    ipcMain.on('banbo:comment-stage',(e,...args)=>{if(trusted(e))commentLog.display(...args)})
     ipcMain.on('banbo:proxy',e=>{
       e.returnValue=trusted(e)?{active:proxy.publicConfig(activeProxy),saved:proxy.publicConfig(savedProxy)}:null
     })
