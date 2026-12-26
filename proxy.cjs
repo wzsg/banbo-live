@@ -63,10 +63,6 @@ function agentFor(config){
 function connectorOptions(config){
  if(!config?.enabled)return {}
  const agent=agentFor(config)
- // Euler's two Axios clients are cached by the connector on first use.
- const {SignConfig}=require('tiktok-live-connector')
- if(SignConfig.cachedInstances)throw Error('Configure proxy before initializing TikTok')
- Object.assign(SignConfig.baseOptions,{proxy:false,httpAgent:agent,httpsAgent:agent})
  return {agent:{http:agent,https:agent},wsClientOptions:{agent}}
 }
 async function configureSessions(session,config){
@@ -95,7 +91,7 @@ async function testProxy(input){
  const agent=agentFor(input)
  try{
   return await new Promise(resolve=>{
-   const req=https.request('https://www.tiktok.com/',{agent,method:'HEAD',signal:AbortSignal.timeout(10000)},res=>{
+   const req=https.request('https://api.banbo.xyz/health',{agent,method:'HEAD',signal:AbortSignal.timeout(10000)},res=>{
     res.resume()
     resolve({status:res.statusCode})
    })

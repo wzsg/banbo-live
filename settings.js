@@ -5,10 +5,10 @@ Object.assign(korean,{
  '网络代理':'네트워크 프록시','启用 SOCKS5':'SOCKS5 사용','服务器地址':'서버 주소','端口':'포트',
  '测试连接':'연결 테스트','正在测试…':'테스트 중…','连接失败，请检查代理和网络。':'연결 실패. 프록시 및 네트워크를 확인하세요.',
  '请输入有效的主机名、IPv4 地址和端口。':'유효한 호스트 이름 또는 IPv4 주소와 포트를 입력하세요.',
- '代理已连通，TikTok 返回 HTTP ':'프록시 연결 성공. TikTok 응답 HTTP ',
+ '代理已连通，伴播服务返回 HTTP ':'프록시 연결 성공. Banbo 서버 응답 HTTP ',
  '当前未启用':'현재 사용 안 함','当前代理':'현재 프록시','保存失败，请检查地址、端口和文件权限。':'저장 실패. 주소, 포트 및 파일 권한을 확인하세요.',
  '账号密码加密保存在本机。修改后重启伴播生效。':'계정과 비밀번호는 이 PC에 암호화하여 저장합니다. 변경 후 앱을 다시 시작하세요.',
- '测试仅检查 TikTok 网站连接，无法验证直播握手。':'TikTok 웹사이트 연결만 테스트하며 방송 연결은 확인하지 않습니다.',
+ '测试检查伴播服务连接。代理只影响本机网络。':'Banbo 서버 연결을 확인합니다. 프록시는 이 기기에만 적용됩니다.',
  '设置':'설정','常规':'일반','消息显示':'메시지 표시','互动提醒':'활동 알림','快捷键':'단축키','关于伴播':'Banbo 정보',
  '排版':'텍스트 스타일','消息字号':'글자 크기','行间距':'줄 간격','紧凑':'좁게','标准':'보통','宽松':'넓게',
  '显示时间戳':'시간 표시','消息类型':'메시지 유형','高亮最新消息':'최신 메시지 강조',
@@ -117,7 +117,7 @@ function openSettings(index=page){
    <label class="field">${tr('代理密码')}<input id="proxyPassword" type="password" autocomplete="new-password" placeholder="${tr(saved.hasPassword?'已保存，留空保留':'可选')}"></label>
    <div class="row"><button class="outline" id="testProxy">${tr('测试连接')}</button><small role="status" id="proxyResult"></small></div>
    <p>${tr('账号密码加密保存在本机。修改后重启伴播生效。')}</p>
-   <small>${tr('测试仅检查 TikTok 网站连接，无法验证直播握手。')}</small>`)
+   <small>${tr('测试检查伴播服务连接。代理只影响本机网络。')}</small>`)
  }
  settings.innerHTML=`
   <div class="heading">${$('#openSettings').innerHTML}<span id="settingsTitle">${tr('设置')}</span><button id="dismissPrefs" aria-label="${tr('关闭')}">×</button></div>
@@ -157,7 +157,7 @@ function openSettings(index=page){
    result.textContent=tr('正在测试…')
    try{
     const {status}=await desktop.testProxy(value)
-    result.textContent=status?tr('代理已连通，TikTok 返回 HTTP ')+status:tr('连接失败，请检查代理和网络。')
+    result.textContent=status?tr('代理已连通，伴播服务返回 HTTP ')+status:tr('连接失败，请检查代理和网络。')
    }catch{result.textContent=tr('请输入有效的主机名、IPv4 地址和端口。')}
    finally{
     if(JSON.stringify(value)!==JSON.stringify(proxyInput()))result.textContent=''

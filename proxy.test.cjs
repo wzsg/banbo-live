@@ -21,7 +21,7 @@ test('SOCKS5 parameters, disabled mode and Electron sessions',async()=>{
  for(const opts of calls)assert.equal(opts.proxyRules,'socks5://localhost:1080')
 })
 
-test('SOCKS5 routes connector HTTP, signing, WebSocket and the connection test with remote DNS',async t=>{
+test('SOCKS5 routes connector HTTP, WebSocket and the connection test with remote DNS',async t=>{
  const destinations=[]
  const server=net.createServer(socket=>{
   socket.on('error',()=>{})
@@ -41,15 +41,10 @@ test('SOCKS5 routes connector HTTP, signing, WebSocket and the connection test w
  const {TikTokLiveConnection}=require('tiktok-live-connector')
  const c=new TikTokLiveConnection('demo',{webClientOptions:{agent:network.agent},wsClientOptions:network.wsClientOptions})
  await assert.rejects(c.webClient._gotInstance.get('https://room.invalid/',{retry:{limit:0}}))
- for(const client of Object.values(c.apiClients)){
-  const opts=client.configuration.baseOptions
-  assert.equal(opts.proxy,false)
-  await assert.rejects(client.rooms.axios.get('https://sign.invalid/',opts))
- }
  const ws=c._wsClientProvider({baseUrl:'wss://stream.invalid/',wsHeaders:{},wsParams:{}})
  await once(ws,'error')
  assert.deepEqual(await proxy.testProxy(config),{status:0})
- assert.deepEqual(destinations,['room.invalid','sign.invalid','sign.invalid','stream.invalid','www.tiktok.com'])
+ assert.deepEqual(destinations,['room.invalid','stream.invalid','api.banbo.xyz'])
 })
 
 test('saved credentials never reach the UI or a changed proxy endpoint',t=>{

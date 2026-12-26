@@ -19,7 +19,7 @@ else{
     if(bridge)app.once('will-quit',()=>bridge.close(true).catch(()=>{}))
     const commentLog=require('./comment-log.cjs').createCommentLog(path.join(app.getPath('userData'),'logs'))
     app.once('will-quit',commentLog.close)
-    const {server,addr}=require('./server.cjs').start(proxy.connectorOptions(activeProxy),commentLog.write)
+    const {server,addr}=require('./server.cjs').start(proxy.connectorOptions(activeProxy),commentLog.write,safeStorage)
     await require('node:events').once(server,'listening')
     const home='http://'+addr+'/'
     session.defaultSession.setPermissionRequestHandler((_wc,_permission,done)=>done(false))
