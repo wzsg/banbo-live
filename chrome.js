@@ -29,6 +29,7 @@ control('language').onchange=e=>{
  lang=e.target.value==='ko'?'ko':'zh-CN'
  localStorage.setItem('banbo.lang',lang)
  paintChrome()
+ if(!window.accountUser){window.drawLogin?.();return}
  if(host())render();else empty()
 }
 if(desktop){

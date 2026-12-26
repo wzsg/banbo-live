@@ -1,6 +1,7 @@
 'use strict'
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('banboWindow',{
+  layout:()=>ipcRenderer.send('banbo:layout'),
   fullscreen:()=>ipcRenderer.send('banbo:fullscreen'),
   minimize:()=>ipcRenderer.send('banbo:minimize'),
   maximize:()=>ipcRenderer.send('banbo:maximize'),

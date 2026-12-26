@@ -19,12 +19,12 @@ else{
     if(bridge)app.once('will-quit',()=>bridge.close(true).catch(()=>{}))
     const commentLog=require('./comment-log.cjs').createCommentLog(path.join(app.getPath('userData'),'logs'))
     app.once('will-quit',commentLog.close)
-    const {server,addr}=require('./server.cjs').start(proxy.connectorOptions(activeProxy),commentLog.write,safeStorage)
+    const {server,addr,session:account}=require('./server.cjs').start(proxy.connectorOptions(activeProxy),commentLog.write,safeStorage)
     await require('node:events').once(server,'listening')
     const home='http://'+addr+'/'
     session.defaultSession.setPermissionRequestHandler((_wc,_permission,done)=>done(false))
     Menu.setApplicationMenu(null)
-    win=new BrowserWindow({frame:false,backgroundColor:"#171a31",width:1440,height:920,minWidth:980,minHeight:680,show:false,
+    win=new BrowserWindow({frame:false,backgroundColor:"#171a31",width:420,height:600,minWidth:380,minHeight:480,resizable:false,show:false,
       webPreferences:{preload:path.join(__dirname,"preload.cjs"),nodeIntegration:false,contextIsolation:true,sandbox:true}})
     win.webContents.setWindowOpenHandler(({url})=>{
       if(/^https:\/\/www\.tiktok\.com\/@[a-z0-9_.]+\/live$/.test(url))shell.openExternal(url)
@@ -39,6 +39,16 @@ else{
     }
     function updateStatus(text){status=text;sendState()}
     function trusted(e){return !win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame&&e.senderFrame.url===home}
+    ipcMain.on('banbo:layout',e=>{
+      if(!trusted(e))return
+      const signed=account.authorized()
+      if(signed){
+        win.setResizable(true);win.setMinimumSize(980,680);win.setSize(1440,920);win.center();win.maximize()
+      }else{
+        win.setFullScreen(false);win.unmaximize();win.setMinimumSize(380,480)
+        win.setSize(420,600);win.center();win.setResizable(false)
+      }
+    })
     ipcMain.on('banbo:comment-stage',(e,...args)=>{if(trusted(e))commentLog.display(...args)})
     ipcMain.on('banbo:proxy',e=>{
       e.returnValue=trusted(e)?{active:proxy.publicConfig(activeProxy),saved:proxy.publicConfig(savedProxy)}:null
@@ -61,7 +71,7 @@ else{
     for(const event of ['maximize','unmaximize','enter-full-screen','leave-full-screen','restore'])win.on(event,sendState)
     win.webContents.on('before-input-event', (event,input)=>{
       if(input.type!=='keyDown'||input.isAutoRepeat)return
-      if(input.key==='F11'){
+      if(input.key==='F11'&&account.authorized()){
         event.preventDefault();win.setFullScreen(!win.isFullScreen())
       }
       if(input.control&&input.key.toLowerCase()==='r'){event.preventDefault();win.reload()}
@@ -69,12 +79,13 @@ else{
     await win.loadURL(home)
     if(smoke){
       const ok=await win.webContents.executeJavaScript("fetch('/health').then(r=>r.json()).then(h=>h.version)")
-      const config= require('node:fs').readFileSync(path.join(process.resourcesPath,'app-update.yml'),'utf8')
-      const ui=await win.webContents.executeJavaScript("(async()=>{const s=await window.banboWindow.state();document.querySelector('#language').value='ko';document.querySelector('#language').dispatchEvent(new Event('change'));const gear=document.querySelector('#openSettings');gear.click();const ok=document.querySelector('#settings').open && document.querySelector('#tab1').textContent==='메시지 표시';document.querySelector('#cancelPrefs').click();return ok && s?.version===document.querySelector('#appVersion').textContent.slice(1)&&document.documentElement.lang==='ko'&&document.querySelector('#closeWindow').title==='닫기'})()")
-      app.exit(ui&&ok===app.getVersion()&&config.includes('banbo-live')?0:1)
+      const config=app.isPackaged?require('node:fs').readFileSync(path.join(process.resourcesPath,'app-update.yml'),'utf8'):require('./package.json').repository
+      const login=await win.webContents.executeJavaScript("(async()=>{for(let i=0;i<80&&!document.querySelector('#loginName');i++)await new Promise(r=>setTimeout(r,50));return !!document.querySelector('#loginPassword')&&!!document.querySelector('#rememberMe')})()")
+      const ui=await win.webContents.executeJavaScript("(async()=>{const s=await window.banboWindow.state();document.querySelector('#language').value='ko';document.querySelector('#language').dispatchEvent(new Event('change'));const gear=document.querySelector('#openSettings');if(document.querySelector('.authSubmit').textContent!=='로그인')return false;document.querySelector('.authTabs button:last-child').click();if(!document.querySelector('#confirmPassword')||document.querySelector('#loginForm').getBoundingClientRect().bottom>innerHeight)return false;gear.click();const ok=document.querySelector('#settings').open && document.querySelector('#tab1').textContent==='메시지 표시';document.querySelector('#cancelPrefs').click();return ok && s?.version===document.querySelector('#appVersion').textContent.slice(1)&&document.documentElement.lang==='ko'&&document.querySelector('#closeWindow').title==='닫기'})()")
+      app.exit(login&&ui&&ok===app.getVersion()&&config.includes('banbo-live')?0:1)
       return
     }
-    win.maximize();win.show()
+    win.show()
     if(app.isPackaged){
       const {autoUpdater}=require('electron-updater')
       check=require('./updates.cjs').configureUpdates(autoUpdater,updateStatus)

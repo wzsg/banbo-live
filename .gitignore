@@ -12,3 +12,7 @@ accounts*.json*
 .DS_Store
 Thumbs.db
 proxy.json*
+
+session.bin*
+device.bin
+hosts-migrated.json

@@ -230,6 +230,7 @@ function openSettings(index=page){
   settings.close()
   applyDisplay()
   paintChrome()
+  if(!window.accountUser){window.drawLogin?.();return}
   if(host())render();else empty()
  }
  settings.showModal()
@@ -237,6 +238,7 @@ function openSettings(index=page){
 }
 $('#openSettings').onclick=()=>openSettings()
 document.addEventListener('keydown',e=>{
+ if(!window.accountUser)return
  if(e.isComposing||e.altKey||e.metaKey||e.shiftKey||$('dialog[open]'))return
  if(e.key==='Escape'&&desktop&&windowInfo.fullscreen&&!e.repeat){
   e.preventDefault()

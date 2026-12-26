@@ -1,0 +1,55 @@
+body.signedOut{background:#f6f7fc;min-width:0;min-height:0}
+.signedOut #app,.signedOut #chrome #maximizeWindow,.signedOut #chrome #version,body:not(.signedOut) #signin{display:none}
+.signedOut #chrome .wordmark{width:auto;padding-left:14px;font-size:14px}
+.signedOut #chrome .wordmark svg{width:21px;height:21px}
+.signedOut #chrome #brandName{display:inline}
+.signedOut #windowActions button{width:40px}
+#signin{height:calc(100dvh - var(--caption));display:grid;align-items:safe center;justify-items:center;overflow:auto;background:radial-gradient(ellipse at 50% -12%,#e8e4ff,transparent 57%),#fafbff;color:#232843}
+.authPanel{width:min(334px,calc(100% - 46px));padding:17px 0}
+.authBrand{display:flex;align-items:center;justify-content:center;gap:13px;margin-bottom:24px}
+.authBrand svg{width:54px;height:54px;filter:drop-shadow(0 6px 10px #6547ec30)}
+.authBrand strong{display:block;font-size:26px;letter-spacing:-1px;line-height:1.2}
+.authBrand small{display:block;margin-top:4px;color:#717794;font-size:13px}
+.authTabs{background:#eaeaf4;border-radius:11px;display:flex;padding:4px;margin-bottom:17px}
+.authTabs button,#signin .authSubmit{display:flex;align-items:center;justify-content:center;flex:1;border-radius:8px;height:35px;font-weight:600;font-size:14px;color:#626881}
+.authTabs button[aria-pressed=true]{background:white;color:#5842cd;box-shadow:0 1px 4px #31326022}
+#signin label,#accountDialog label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+#signin input:not([type=checkbox]),#accountDialog input{display:block;width:100%;height:42px;padding:0 13px;border:1px solid #d9ddea;border-radius:9px;background:white;outline:0;margin:0;font-weight:400;font-size:14px;color:#22273f}
+#accountDialog label input{margin-top:6px}
+#signin input:not([type=checkbox]):focus,#accountDialog input:focus{border-color:#765afa;box-shadow:0 0 0 3px #775aff19}
+#signin input::placeholder,#accountDialog input::placeholder{color:#9299b0}
+#signin .pwd,#accountDialog .pwd{position:relative}
+#signin .pwd input:not([type=checkbox]),#accountDialog .pwd input{padding-right:46px}
+.pwd button{position:absolute;right:3px;top:3px;width:36px;height:36px;justify-content:center;color:#7d8399}
+.pwd button svg{width:19px;height:19px}
+.pwd button[aria-pressed=true]{color:#6146e8}
+#signin .remember{display:flex;gap:7px;align-items:center;font-weight:400;color:#505776;margin:13px 0 0}
+#rememberMe{width:15px;height:15px;accent-color:#6850e8;margin:0}
+.authError,.boxError{min-height:24px;color:#b52c49;font-size:12px;padding:4px 0}
+.boxError:empty{display:none}
+#signin .authSubmit{width:100%;background:#6547ec;color:white;height:43px;box-shadow:0 5px 10px #6547ec25}
+#signin .authSubmit:hover{background:#5337d7}
+#signin .authSubmit:disabled{opacity:.65}
+.authMeta{text-align:center;font-size:12px;color:#8086a0;margin-top:16px}
+.side #profile{width:100%;display:flex;align-items:center;gap:10px;padding:9px 7px;background:#ffffff0c;color:#f6f6ff;border-radius:10px}
+.side #profile:hover{background:#ffffff1f}
+#profile i{width:31px;height:31px;display:grid;place-items:center;flex:none;background:#7158e9;border-radius:50%;font-weight:600;font-style:normal}
+#profile b,.hostEdit b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#profile span{margin-left:auto}
+#accountDialog{width:min(380px,95vw);max-height:80vh;padding:22px;color:#1c2138;background:white;overflow:auto;border:0;border-radius:16px;box-shadow:0 15px 54px #12142d30}
+#accountDialog::backdrop{background:#15193047}
+#accountDialog.profileMenu::backdrop{background:transparent}
+#accountDialog.profileMenu{position:fixed;inset:auto auto 75px 12px;margin:0;width:238px;padding:16px}
+.boxHead,.boxFoot,.deviceRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.boxHead h2{font-size:18px;margin:0;overflow-wrap:anywhere}
+.boxHead button{font-size:21px;color:#74768b}
+.boxFoot{justify-content:flex-end;margin-top:18px}
+#accountDialog p{font-size:14px;line-height:1.6;color:#555d78;overflow-wrap:anywhere}
+#accountDialog small{display:block;margin:4px 0 10px;color:#6d728d}
+.profileMenu>button,#accountDialog .hostEdit{display:flex;width:100%;padding:10px 8px;justify-content:flex-start;gap:8px;font-size:14px}
+#accountDialog button:not(.primary):hover{background:#f1efff}
+#accountDialog #signOut,.deviceRow button{color:#ba3753}
+.deviceRow{padding-top:10px;border-top:1px solid #edf0f6;font-size:13px}
+.deviceRow div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){#profile b,#profile span{display:none}}
+@media(max-height:590px){.authBrand{margin-bottom:12px}.authTabs{margin-bottom:10px}.authMeta{display:none}}

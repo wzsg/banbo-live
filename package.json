@@ -1,12 +1,12 @@
 {
   "name": "banbo",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "伴播 · TikTok LIVE 实时互动与观众趋势仪表盘",
   "main": "desktop.cjs",
   "scripts": {
     "start": "node server.cjs",
     "desktop": "electron .",
-    "test": "node --test monitor.test.cjs update.test.cjs proxy.test.cjs relay.test.cjs",
+    "test": "node --test monitor.test.cjs update.test.cjs proxy.test.cjs relay.test.cjs session.test.cjs",
     "dist": "electron-builder --win nsis --x64 --publish never"
   },
   "keywords": [],
@@ -46,7 +46,9 @@
       "settings.js",
       "settings.css",
       "relay.cjs",
-      "activate.js"
+      "account.js",
+      "account.css",
+      "session.cjs"
     ],
     "win": {
       "target": "nsis",

@@ -43,7 +43,7 @@ html:lang(ko) .zone select{max-width:180px}
 .tag.warn{background:#fff0cb;color:#8b5204}
 @media(max-width:1110px){:root{--aside:158px}html:lang(ko) .side>.row{flex-wrap:wrap}html:lang(ko) .side>.row small{width:100%}html:lang(ko) .rail .metric .row{font-size:13px;gap:4px}.bar{height:auto}}
 @media(max-width:900px){:root{--aside:70px}#brandName{display:none}}
-</style><link rel="stylesheet" href="/settings.css"><div id="chrome">
+</style><link rel="stylesheet" href="/settings.css"><link rel="stylesheet" href="/account.css"><div id="chrome">
  <div class="wordmark"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#755bff"/><path d="M9 18v5m7-12v18m8-15v12m7-9v6" stroke="white" stroke-width="4" stroke-linecap="round"/></svg><span id="brandName">伴播</span></div>
  <button id="version"><span id="appVersion">v__VERSION__</span>⌄</button>
  <div class="fill"></div>
@@ -58,7 +58,7 @@ html:lang(ko) .zone select{max-width:180px}
 <dialog id="updates"><button id="dismissUpdates" class="dismiss" onclick="this.parentElement.close()">×</button><h2>Banbo</h2><p id="updateState"></p><button class="primary" id="checkUpdates"></button><button id="releaseNotes"></button></dialog>
 <script src="/locale.js"></script>
 
-<div id=app></div><dialog id=modal></dialog><script>
+<section id="signin"></section><div id=app></div><dialog id=modal></dialog><script>
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal')
 const paths={time:'M9 2h6M12 5v2M19 8l2-2M12 11v4l3 1M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3q7 4 0 8M17 14q5 1 5 7',heart:'M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z',follow:'M15 21a6 6 0 0 0-13 0M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 10h7m-3.5-3.5v7',gift:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C0 8 6-5 12 8 18-5 24 8 12 8',chat:'M4 3h16q2 0 2 2v12q0 2-2 2H9l-6 3V5q0-2 1-2M8 9h9M8 13h6',chart:'M3 3v18h19M6 15l5-6 4 3 6-8',pulse:'M2 12h5l3-9 5 18 3-9h4',share:'M4 20Q3 9 14 8V3l8 8-8 8v-5q-6 0-10 6',expand:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',filter:'M3 6h18M6 12h12M9 18h6',pause:'M8 5v14M16 5v14',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
@@ -69,17 +69,17 @@ const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const label=p=>tr(({check:'检测中',offline:'未开播',joining:'直播中 · 连接中',limited:'直播中 · 互动受限',live:'直播中',retry:'等待重连',error:'无法确认'})[p.status])
 async function action(path,id){
 const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
-if(!res.ok)throw Error((await res.json()).error||tr('操作失败'))
+if(!res.ok)throw Error(window.accountError((await res.json()).error))
 }
 function selectHost(j){hideAlert();selected=people[j]?.id||'';localStorage.setItem('selected',selected);signature='';rev++;refresh()}
 function add(){
-modal.innerHTML='<form><h2>'+tr('添加主播')+'</h2>'+tr('TikTok 用户名')+'<input placeholder="'+tr('@username 或 TikTok 主页链接')+'" required><small>'+tr('账号保存在本机。只读连接，无需密码。')+'</small><p id=err></p><div class=row><div class=fill></div><button type=button onclick="modal.close()">'+tr('取消')+'</button><button class=primary>'+tr('添加')+'</button></div></form>'
+modal.innerHTML='<form><h2>'+tr('添加主播')+'</h2>'+tr('TikTok 用户名')+'<input placeholder="'+tr('@username 或 TikTok 主页链接')+'" required><small>'+tr('主播列表将同步到当前伴播账号。')+'</small><p id=err></p><div class=row><div class=fill></div><button type=button onclick="modal.close()">'+tr('取消')+'</button><button class=primary>'+tr('添加')+'</button></div></form>'
 modal.showModal()
-$('form').onsubmit=async e=>{e.preventDefault();let id=$('form input').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?tiktok\.com\/@/,'').replace(/^@/,'').split(/[/?#]/)[0]
+$('#modal form').onsubmit=async e=>{e.preventDefault();let id=$('#modal form input').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?tiktok\.com\/@/,'').replace(/^@/,'').split(/[/?#]/)[0]
 try{await action('add',id);modal.close();selected=id;localStorage.setItem('selected',id);rev++;signature='';refresh()}catch(err){$('#err').textContent=tr(err.message)}}
 }
 async function manage(remove){
-const id=host().id;if(remove&&!confirm(lang==='ko'?'이 PC에서 @'+id+' 계정을 삭제할까요?':'从本机移除 @'+id+'？'))return
+const id=host().id;if(remove&&!confirm(lang==='ko'?'모든 기기에서 @'+id+' 계정을 삭제할까요?':'从所有设备移除 @'+id+'？'))return
 try{await action(remove?'remove':'retry',id);if(remove)selected='';rev++;signature='';refresh()}catch(e){alert(tr(e.message))}
 }
 function empty(){
@@ -87,10 +87,11 @@ observations.clear();visibility?.disconnect()
 app.innerHTML=side()+'<div class=middle><div class=idle><h2>'+tr('添加第一个 TikTok 主播')+'</h2><p>'+tr('输入公开账号，自动检测开播并接收互动。')+'</p><button class=primary onclick="add()">＋ '+tr('添加主播')+'</button></div></div>'
 }
 async function refresh(){
-if(loading)return
+if(loading||!window.accountUser)return
 loading=true;const epoch=rev
 try{
 const res=await fetch('/state?id='+encodeURIComponent(selected),{signal:AbortSignal.timeout(8000)})
+if(res.status===401){window.signOutView();return}
 if(!res.ok)throw Error()
 const data=await res.json()
 if(epoch!==rev)return
@@ -99,7 +100,7 @@ const prev=host(),j=Math.max(0,data.findIndex(x=>x.id===selected)),p=data[j]
 if(!p){people=[];if(signature!=='empty')empty();signature='empty';return}
 if(!p.stream){selected=p.id;rev++;return}
 selected=p.id
-const sig=JSON.stringify([j,p.auditSession,p.rid,p.start,p.checked,p.until,data.map(x=>[x.id,x.name,x.status,x.note])])
+const sig=JSON.stringify([j,p.auditSession,p.rid,p.start,p.checked,p.until,data.map(x=>[x.id,x.name,x.alias,x.status,x.note])])
 const same=prev?.id===p.id&&prev.auditSession===p.auditSession&&prev.rid===p.rid&&prev.seq<=p.seq
 if(same && p.seq>prev.seq)notifyEvents(p,prev.seq)
 p.paused=same&&prev.paused;trackComments(p);p.position=same?prev.position:0;p.unread=0
@@ -138,8 +139,8 @@ function side(){
  return `<aside class="side">
  <div class="sideHead"><strong>${tr('我的主播')}</strong>
  <button class="add" aria-label="${tr('添加主播')}" title="${tr('添加主播')}" onclick="add()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
- <div class="people">${people.map((p,j)=>`<button class="person ${current===j?'active':''}" onclick="selectHost(${j})" title="${esc(p.name)} · ${label(p)}"><i style="background-image:none;overflow:hidden">${p.avatar?`<img src="${esc(p.avatar)}" alt="" width="42" height="42">`:esc(p.id[0].toUpperCase())}</i><span><b>${esc(p.name)}</b><small>@${p.id}</small></span><div class="dot ${p.status==='live'?'online':active(p)||p.status==='error'?'warn':''}"></div></button>`).join('')}</div>
- <div class="sideFoot"><span>${total}</span><span><i class="dot online"></i>${live}</span></div></aside>`
+ <div class="people">${people.map((p,j)=>`<button class="person ${current===j?'active':''}" onclick="selectHost(${j})" oncontextmenu="event.preventDefault();editHost(${j})" title="${esc(p.name)} · ${label(p)}"><i style="background-image:none;overflow:hidden">${p.avatar?`<img src="${esc(p.avatar)}" alt="" width="42" height="42">`:esc(p.id[0].toUpperCase())}</i><span><b>${esc(p.alias||p.name)}</b><small>@${p.id}</small></span><div class="dot ${p.status==='live'?'online':active(p)||p.status==='error'?'warn':''}"></div></button>`).join('')}</div>
+ <div class="sideFoot"><span>${total}</span><span><i class="dot online"></i>${live}</span></div>${accountFooter()}</aside>`
 }
 const fields=[['time','已播时长','white'],['users','当前在线','#6547ec'],['heart','直播点赞','#ed5381'],['follow','接入后关注','#00ac91'],['gift','接入后礼物','#f39a32']]
 const zones=[['Asia/Seoul','韩国时间 · 首尔'],['local','电脑本地时间'],['Asia/Shanghai','中国时间 · 北京'],['Asia/Tokyo','日本时间 · 东京'],['Asia/Bangkok','泰国时间 · 曼谷'],['Asia/Ho_Chi_Minh','越南时间 · 河内'],['Asia/Singapore','新加坡时间'],['Asia/Kuala_Lumpur','马来西亚时间'],['Asia/Manila','菲律宾时间'],['Asia/Jakarta','印尼时间 · 雅加达'],['Asia/Dubai','阿联酋时间 · 迪拜'],['Europe/London','英国时间 · 伦敦'],['Europe/Paris','法国时间 · 巴黎'],['America/New_York','美国东部 · 纽约'],['America/Los_Angeles','美国西部 · 洛杉矶'],['Australia/Sydney','澳大利亚 · 悉尼'],['UTC','协调世界时 UTC']]
@@ -194,7 +195,7 @@ function hover(e){if(!points.length)return;let p=points.reduce((a,b)=>Math.abs(e
 setInterval(tick,1000);window.onresize=tick
 </script><dialog id="settings" aria-labelledby="settingsTitle"></dialog><div id="interactionAlert" role="status" hidden></div>
 <script src="/chrome.js"></script><script src="/settings.js"></script>
-<script src="/activate.js"></script><script>refresh();setInterval(refresh,750)</script></html>
+<script src="/account.js"></script></html>
 
 
 
