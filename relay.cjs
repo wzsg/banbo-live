@@ -47,7 +47,12 @@ function createRelay({network={},trace=()=>{},onHosts,onUnauthorized}){
     const r=rooms.get(m.p?.id)
     if(!r||m.type!=='state')return
     attempt=0
+    const previous=r.p.status
     applyState(r,m)
+    if(previous!==r.p.status){
+     const {status,issue,lastFrame,frames,drops,lastGap,sampled}=r.p
+     trace({stage:'connection',session:m.session,status,issue,lastFrame,frames,drops,lastGap,sampled})
+    }
     if(m.rows.length)send({type:'ack',id:m.p.id,seq:m.p.seq})
     if(m.rows.length||m.gap)trace({stage:'relay',session:m.session,seq:m.p.seq,count:m.rows.length,gap:m.gap})
    }catch{ws.terminate()}
@@ -59,7 +64,10 @@ function createRelay({network={},trace=()=>{},onHosts,onUnauthorized}){
    if(code===4001){key='';onUnauthorized()}
    clearTimeout(watch);socket=null
    if(closed)return
-   for(const {p} of rooms.values())Object.assign(p,{status:'error',connected:false,note:'网络或服务异常'})
+   for(const {p} of rooms.values()){
+    trace({stage:'relayClosed',session:p.auditSession,code,lastFrame:p.lastFrame,frames:p.frames})
+    Object.assign(p,{status:'error',connected:false,note:'连接中断，正在自动重连…'})
+   }
    timer=setTimeout(connect,Math.min(30000,1000*2**Math.min(attempt++,5))+Math.random()*500)
   })
  }
