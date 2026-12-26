@@ -16,7 +16,8 @@ function applyState(r,m){
  r.p={...m.p,auditSession:m.session,stream:keep.concat(recent),history:history.slice(-12000)}
 }
 function createRelay({network={},trace=()=>{},onHosts,onUnauthorized}){
- const rooms=new Map(),agent=network.wsClientOptions?.agent
+ const rooms=new Map()
+ let agent=network.wsClientOptions?.agent
  let key='',socket,timer,watch,attempt=0,closed=false
  const send=o=>{if(socket?.readyState===1){socket.send(JSON.stringify(o));return true}return false}
  function sync(){
@@ -69,6 +70,6 @@ function createRelay({network={},trace=()=>{},onHosts,onUnauthorized}){
   key=value;attempt=0
   if(key)connect();else rooms.clear()
  }
- return {rooms,setKey,setHosts,retry:r=>!!r&&send({type:'retry',id:r.p.id}),close(){closed=true;setKey('')}}
+ return {rooms,setKey,setHosts,reconnect(options){agent=options.wsClientOptions?.agent;setKey(key)},retry:r=>!!r&&send({type:'retry',id:r.p.id}),close(){closed=true;setKey('')}}
 }
 module.exports={createRelay,applyState}

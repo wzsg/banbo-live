@@ -27,10 +27,13 @@ function accountError(code){
  })[code]||t('操作失败，请重试','다시 시도하세요.')
 }
 async function accountRequest(route,data={}){
+ const owner=window.accountUser
+ if(owner)data={...data,sidOwner:owner.sid}
  let response
  try{response=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}
  catch{throw Error(accountError('NETWORK'))}
  const result=await response.json()
+ if(owner!==window.accountUser)throw Error(accountError('AUTH'))
  if(!response.ok){
   if(result.error==='AUTH'&&window.accountUser)signOutView()
   throw Error(accountError(result.error))
@@ -81,7 +84,7 @@ function drawLogin(message=''){
 function signOutView(message){
  const previouslySigned=!!window.accountUser
  window.accountUser=null;people=[];current=0;selected='';rev++;signature=''
- if(previouslySigned){localStorage.removeItem('selected');points=[]}
+ points=[];range=30;timeFormat=null;loadProfile();$('#interactionAlert').textContent=''
  registering=false
  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close()
  accountDialog.innerHTML='';modal.innerHTML='';app.innerHTML=''
@@ -92,6 +95,7 @@ function signOutView(message){
 }
 function enterDashboard(info){
  window.accountUser=info.user
+ loadProfile()
  authRoot.innerHTML=''
  document.body.classList.remove('signedOut')
  desktop?.layout()
@@ -189,7 +193,10 @@ async function sessionList(){
   })
  }catch(e){if(d.open)target.textContent=e.message}
 }
+if(!settingsWindow){
 document.body.classList.add('signedOut')
 authRoot.textContent=accountText('正在连接…','연결 중…')
 accountRequest('restore').then(info=>info.user?enterDashboard(info):signOutView()).catch(e=>signOutView(e.message))
 setInterval(refresh,750)
+
+}

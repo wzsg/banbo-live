@@ -1,6 +1,11 @@
 'use strict'
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('banboWindow',{
+  preferences:data=>ipcRenderer.send('banbo:preferences',data),
+  context:()=>ipcRenderer.sendSync('banbo:context'),
+  finish:saved=>ipcRenderer.send('banbo:finish',saved),
+  onDismiss:callback=>ipcRenderer.on('banbo:dismiss',()=>callback()),
+  onFinish:callback=>ipcRenderer.on('banbo:finished',(_,saved)=>callback(saved)),
   layout:()=>ipcRenderer.send('banbo:layout'),
   fullscreen:()=>ipcRenderer.send('banbo:fullscreen'),
   minimize:()=>ipcRenderer.send('banbo:minimize'),

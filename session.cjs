@@ -85,6 +85,7 @@ function createSession({network={},file,storage,trace,request=transport(network.
  }
  const info=()=>({user:current?.user||null,legacy:legacy().length,desktop:!!storage})
  async function handle(action,b={}){
+  if(b.sidOwner&&b.sidOwner!==current?.user.sid)throw error('AUTH',401)
   if(action==='info')return info()
   if(action==='restore'){
    if(!current&&storage&&fs.existsSync(tokenFile)){
@@ -131,6 +132,10 @@ function createSession({network={},file,storage,trace,request=transport(network.
   relay.setHosts(result.hosts)
   return {}
  }
- return {rooms:relay.rooms,authorized:()=>!!current,info,handle:(...args)=>run(()=>handle(...args)),close(){stopped=true;clearTimeout(timer);clearTimeout(syncTimer);relay.close()}}
+ function changeNetwork(options){
+  request=transport(options.wsClientOptions?.agent)
+  relay.reconnect(options)
+ }
+ return {sid:()=>current?.user.sid,changeNetwork,rooms:relay.rooms,authorized:()=>!!current,info,handle:(...args)=>run(()=>handle(...args)),close(){stopped=true;clearTimeout(timer);clearTimeout(syncTimer);relay.close()}}
 }
 module.exports={createSession}

@@ -63,24 +63,26 @@ const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal')
 const paths={time:'M9 2h6M12 5v2M19 8l2-2M12 11v4l3 1M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0',users:'M15 21v-2a6 5 0 0 0-12 0v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3q7 4 0 8M17 14q5 1 5 7',heart:'M12 21 3 12C-3 4 7-1 12 6 17-1 27 4 21 12Z',follow:'M15 21a6 6 0 0 0-13 0M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 10h7m-3.5-3.5v7',gift:'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C0 8 6-5 12 8 18-5 24 8 12 8',chat:'M4 3h16q2 0 2 2v12q0 2-2 2H9l-6 3V5q0-2 1-2M8 9h9M8 13h6',chart:'M3 3v18h19M6 15l5-6 4 3 6-8',pulse:'M2 12h5l3-9 5 18 3-9h4',share:'M4 20Q3 9 14 8V3l8 8-8 8v-5q-6 0-10 6',expand:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',filter:'M3 6h18M6 12h12M9 18h6',pause:'M8 5v14M16 5v14',clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[k]+'"/></svg>'
 const boot=Date.now(),pad=n=>String(n).padStart(2,'0'),clock=t=>timeFormat.format(t),fmt=n=>n.toLocaleString('en-US'),dur=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(pad).join(':')
-let people=[],current=0,range=30,sizes=[Math.max(18,Math.min(72,Number(localStorage.getItem('banbo.size'))||22))],filters=[true,true,true,true,true],points=[],selected=localStorage.getItem('selected')||'',rev=0,signature='',loading=false
+let people=[],current=0,range=30,sizes=[22],filters=[true,true,true,true,true],points=[],selected='',rev=0,signature='',loading=false
 const host=()=>people[current],active=p=>['live','limited','joining','retry'].includes(p.status)
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const label=p=>tr(({check:'检测中',offline:'未开播',joining:'直播中 · 连接中',limited:'直播中 · 互动受限',live:'直播中',retry:'等待重连',error:'无法确认'})[p.status])
 async function action(path,id){
-const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})})
+const owner=window.accountUser
+const res=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,sidOwner:owner.sid})})
+if(owner!==window.accountUser)throw Error('AUTH')
 if(!res.ok)throw Error(window.accountError((await res.json()).error))
 }
-function selectHost(j){hideAlert();selected=people[j]?.id||'';localStorage.setItem('selected',selected);signature='';rev++;refresh()}
+function selectHost(j){hideAlert();selected=people[j]?.id||'';userSet('selected',selected);signature='';rev++;refresh()}
 function add(){
 modal.innerHTML='<form><h2>'+tr('添加主播')+'</h2>'+tr('TikTok 用户名')+'<input placeholder="'+tr('@username 或 TikTok 主页链接')+'" required><small>'+tr('主播列表将同步到当前伴播账号。')+'</small><p id=err></p><div class=row><div class=fill></div><button type=button onclick="modal.close()">'+tr('取消')+'</button><button class=primary>'+tr('添加')+'</button></div></form>'
 modal.showModal()
 $('#modal form').onsubmit=async e=>{e.preventDefault();let id=$('#modal form input').value.trim().toLowerCase().replace(/^https?:\/\/(www\.)?tiktok\.com\/@/,'').replace(/^@/,'').split(/[/?#]/)[0]
-try{await action('add',id);modal.close();selected=id;localStorage.setItem('selected',id);rev++;signature='';refresh()}catch(err){$('#err').textContent=tr(err.message)}}
+try{await action('add',id);modal.close();selected=id;userSet('selected',id);rev++;signature='';refresh()}catch(err){$('#err').textContent=tr(err.message)}}
 }
 async function manage(remove){
 const id=host().id;if(remove&&!confirm(lang==='ko'?'모든 기기에서 @'+id+' 계정을 삭제할까요?':'从所有设备移除 @'+id+'？'))return
-try{await action(remove?'remove':'retry',id);if(remove)selected='';rev++;signature='';refresh()}catch(e){alert(tr(e.message))}
+try{await action(remove?'remove':'retry',id);if(remove){selected='';userSet('selected','')};rev++;signature='';refresh()}catch(e){alert(tr(e.message))}
 }
 function empty(){
 observations.clear();visibility?.disconnect()
@@ -90,15 +92,17 @@ async function refresh(){
 if(loading||!window.accountUser)return
 loading=true;const epoch=rev
 try{
-const res=await fetch('/state?id='+encodeURIComponent(selected),{signal:AbortSignal.timeout(8000)})
+const res=await fetch('/state?id='+encodeURIComponent(selected),{headers:{'X-Banbo-Session':window.accountUser.sid},signal:AbortSignal.timeout(8000)})
+if(epoch!==rev)return
 if(res.status===401){window.signOutView();return}
 if(!res.ok)throw Error()
 const data=await res.json()
 if(epoch!==rev)return
 $('#lost')?.remove()
 const prev=host(),j=Math.max(0,data.findIndex(x=>x.id===selected)),p=data[j]
-if(!p){people=[];if(signature!=='empty')empty();signature='empty';return}
-if(!p.stream){selected=p.id;rev++;return}
+if(!p){people=[];if(selected){selected='';userSet('selected','')}if(signature!=='empty')empty();signature='empty';return}
+if(!p.stream){selected=p.id;userSet('selected',selected);rev++;return}
+if(selected!==p.id)userSet('selected',p.id)
 selected=p.id
 const sig=JSON.stringify([j,p.auditSession,p.rid,p.start,p.checked,p.until,data.map(x=>[x.id,x.name,x.alias,x.status,x.note])])
 const same=prev?.id===p.id&&prev.auditSession===p.auditSession&&prev.rid===p.rid&&prev.seq<=p.seq
@@ -146,13 +150,12 @@ const fields=[['time','已播时长','white'],['users','当前在线','#6547ec']
 const zones=[['Asia/Seoul','韩国时间 · 首尔'],['local','电脑本地时间'],['Asia/Shanghai','中国时间 · 北京'],['Asia/Tokyo','日本时间 · 东京'],['Asia/Bangkok','泰国时间 · 曼谷'],['Asia/Ho_Chi_Minh','越南时间 · 河内'],['Asia/Singapore','新加坡时间'],['Asia/Kuala_Lumpur','马来西亚时间'],['Asia/Manila','菲律宾时间'],['Asia/Jakarta','印尼时间 · 雅加达'],['Asia/Dubai','阿联酋时间 · 迪拜'],['Europe/London','英国时间 · 伦敦'],['Europe/Paris','法国时间 · 巴黎'],['America/New_York','美国东部 · 纽约'],['America/Los_Angeles','美国西部 · 洛杉矶'],['Australia/Sydney','澳大利亚 · 悉尼'],['UTC','协调世界时 UTC']]
 let timeFormat
 function picker(p){
-const key='banbo.zone.'+p.id
-if(!p.zone){try{p.zone=localStorage.getItem(key)}catch{}}
+p.zone=userGet('zone.'+p.id)||preferences.zone
 if(!zones.some(([id])=>p.zone===id))p.zone='Asia/Seoul'
-timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:p.zone==='local'?undefined:p.zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})
+timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:p.zone==='local'?undefined:p.zone,hourCycle:preferences.hour12?'h12':'h23',hour:'2-digit',minute:'2-digit',second:'2-digit'})
 return '<div class="zone">'+icon('clock')+'<select aria-label="'+tr('选择直播时区')+'" title="'+tr('切换该主播的显示时区')+'" onchange="changeZone(this.value)">'+zones.map(([id,n])=>'<option value="'+id+'" '+(id===p.zone?'selected':'')+'>'+tr(n)+'</option>').join('')+'</select></div>'
 }
-function changeZone(zone){host().zone=zone;try{localStorage.setItem('banbo.zone.'+host().id,zone)}catch{}render()}
+function changeZone(zone){host().zone=zone;try{userSet('zone.'+host().id,zone)}catch{}render()}
 function render(){
 const oldList=$('.people'),listTop=oldList?.scrollTop
 const sameSelection=oldList?.querySelector('.active small')?.textContent==='@'+host().id
@@ -168,7 +171,7 @@ $('canvas').onmousemove=hover;$('canvas').onmouseleave=()=>$('#tip').hidden=true
 const f=$('#feed');f.onscroll=()=>{const p=host();if(!p.paused&&f.scrollHeight-f.scrollTop-f.clientHeight>35){p.paused=true;pauseLabel()}p.position=f.scrollTop}
 }
 function full(){if(window.banboWindow)return window.banboWindow.fullscreen();if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}
-function zoom(d){sizes[0]=Math.min(72,Math.max(18,sizes[0]+d));$('#sz').textContent=sizes[0];app.style.setProperty('--size',sizes[0]+'px');localStorage.setItem('banbo.size',sizes[0]);if(!host().paused)$('#feed').scrollTop=1e6}
+function zoom(d){sizes[0]=Math.min(72,Math.max(18,sizes[0]+d));$('#sz').textContent=sizes[0];app.style.setProperty('--size',sizes[0]+'px');if(d)userSet('size',sizes[0]);if(!host().paused)$('#feed').scrollTop=1e6}
 function pauseLabel(){let p=host();$('#pause').innerHTML=p.paused?tr('最新 (')+p.unread+')':icon('pause')+tr('暂停')}
 function pause(){let p=host();p.paused=!p.paused;if(!p.paused){p.unread=0;p.stream=p.saved||p.stream;chat()}pauseLabel()}
 function chat(){
@@ -188,7 +191,7 @@ let start=list[0][0],span=Math.max(1,list.at(-1)[0]-start),values=list.map(a=>a[
 $('.legend').innerHTML=tr('区间峰值')+'<b>'+fmt(max)+'</b>'+tr('平均在线')+'<b>'+fmt(Math.round(values.reduce((a,b)=>a+b)/values.length))+'</b>'
 let bottom=h-25,H=bottom-13;g.font='13px Segoe UI';g.fillStyle='#79829b';g.strokeStyle='#e6e8f2';g.setLineDash([4,4])
 for(let i=0;i<=4;i++){let y=bottom-i*H/4;g.fillText(fmt(step*i),0,y+4);g.beginPath();g.moveTo(44,y);g.lineTo(w-10,y);g.stroke()}
-let W=w-62;g.textAlign='center';for(let j=0;j<=4;j++)g.fillText(clock(start+span*j/4).slice(...(span<300000?[3,8]:[0,5])),44+j*W/4,h-4)
+let W=w-62;g.textAlign='center';for(let j=0;j<=4;j++)g.fillText(clock(start+span*j/4).split(' ')[0].slice(...(span<300000?[3,8]:[0,5])),44+j*W/4,h-4)
 points=list.map(([ts,v])=>[44+(ts-start)*W/span,bottom-v*H/(4*step),v,ts]);g.setLineDash([]);g.beginPath();g.moveTo(...points[0].slice(0,2));for(let k=1;k<points.length;k++){let [x,y]=points[k],[a,b]=points[k-1];g.bezierCurveTo((x+a)/2,b,(x+a)/2,y,x,y)}
 g.strokeStyle='#694cf0';g.lineWidth=3;g.stroke();let grad=g.createLinearGradient(0,0,0,bottom);grad.addColorStop(0,'#7656fa52');grad.addColorStop(1,'#7656fa03');g.lineTo(w-18,bottom);g.lineTo(44,bottom);g.fillStyle=grad;g.fill();let [x,y]=points.at(-1);g.beginPath();g.arc(x,y,5,0,7);g.fillStyle='white';g.fill();g.stroke()}
 function hover(e){if(!points.length)return;let p=points.reduce((a,b)=>Math.abs(e.offsetX-a[0])<Math.abs(e.offsetX-b[0])?a:b),tip=$('#tip');tip.hidden=false;tip.textContent=clock(p[3])+' · '+fmt(p[2])+tr(' 人');tip.style.left=Math.min(p[0],e.target.clientWidth-150)+'px';tip.style.top=Math.max(0,p[1]-42)+'px'}

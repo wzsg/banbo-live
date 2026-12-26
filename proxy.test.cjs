@@ -19,6 +19,8 @@ test('SOCKS5 parameters, disabled mode and Electron sessions',async()=>{
  await proxy.configureSessions(session,saved)
  assert.equal(calls.length,2)
  for(const opts of calls)assert.equal(opts.proxyRules,'socks5://localhost:1080')
+ await proxy.configureSessions(session,proxy.defaults,true)
+ assert.deepEqual(calls.slice(2),[{mode:'system'},{mode:'system'}])
 })
 
 test('SOCKS5 routes connector HTTP, WebSocket and the connection test with remote DNS',async t=>{

@@ -18,7 +18,7 @@ const server=http.createServer(async(req,res)=>{
  }
  if(req.url==='/'&&req.method==='GET'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync(path.join(__dirname,'index.html'),'utf8').replace('__VERSION__',require('./package.json').version))}
  if(req.method==='GET'&&req.url.startsWith('/state?')){
- if(!session.authorized())return send(401,{error:'AUTH'})
+ if(!session.authorized()||req.headers['x-banbo-session']!==session.sid())return send(401,{error:'AUTH'})
  const target=new URL(req.url,'http://'+addr).searchParams.get('id')||rooms.keys().next().value
  return send(200,[...rooms.values()].map(r=>{const p=r.p;return p.id===target?{...p,alias:r.alias}:{alias:r.alias,id:p.id,name:p.name,avatar:p.avatar,status:p.status,note:p.note,checked:p.checked}}))
  }

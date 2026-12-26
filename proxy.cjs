@@ -65,8 +65,10 @@ function connectorOptions(config){
  const agent=agentFor(config)
  return {agent:{http:agent,https:agent},wsClientOptions:{agent}}
 }
-async function configureSessions(session,config){
- if(!config.enabled)return
+async function configureSessions(session,config,reset=false){
+ if(!config.enabled&&!reset)return
+ const targets=[session.defaultSession,session.fromPartition('electron-updater',{cache:false})]
+ if(!config.enabled){await Promise.all(targets.map(s=>s.setProxy({mode:'system'})));return}
  const {host,port}=normalize(config)
  let proxyRules='socks5://'+host+':'+port
  let bridge
@@ -84,7 +86,7 @@ async function configureSessions(session,config){
   proxyRules='http://127.0.0.1:'+bridge.port
  }
  const options={mode:'fixed_servers',proxyRules,proxyBypassRules:'localhost,127.0.0.1,[::1]'}
- await Promise.all([session.defaultSession,session.fromPartition('electron-updater',{cache:false})].map(s=>s.setProxy(options)))
+ try{await Promise.all(targets.map(s=>s.setProxy(options)))}catch(e){await bridge?.close(true);throw e}
  return bridge
 }
 async function testProxy(input){
